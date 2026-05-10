@@ -1,0 +1,69 @@
+export type BloodType = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
+export type StockStatus = 'critical' | 'low' | 'stable' | 'full';
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  city: string;
+  bloodType?: BloodType;
+  lastDonationDate?: string;
+  donationsCount: number;
+  isGuest: boolean;
+}
+
+export interface AppointmentSlot {
+  id: string;
+  date: string;
+  time: string;
+  available: boolean;
+}
+
+export interface Hemocenter {
+  id: string;
+  name: string;
+  city: string;
+  address: string;
+  distanceKm: number;
+  openingHours: string;
+  phone: string;
+  stock: Record<BloodType, StockStatus>;
+  availableSlots: AppointmentSlot[];
+}
+
+export interface ScreeningAnswer {
+  questionId: string;
+  answer: boolean;
+}
+
+export interface ScreeningResult {
+  eligible: boolean;
+  reason?: string;
+  retryAfterDays?: number;
+}
+
+export interface ScreeningQuestion {
+  id: string;
+  text: string;
+  blockingWhen: boolean;
+  reason: string;
+}
+
+export interface Appointment {
+  id: string;
+  userId: string;
+  hemocenterId: string;
+  date: string;
+  time: string;
+  status: 'scheduled' | 'completed' | 'cancelled';
+  screeningResult: ScreeningResult;
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  type: 'stock' | 'appointment' | 'eligibility' | 'impact';
+  read: boolean;
+  createdAt: string;
+}
