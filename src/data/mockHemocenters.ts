@@ -20,10 +20,12 @@ export const mockHemocenters: Hemocenter[] = [
       'O-': 'critical',
     },
     availableSlots: [
-      { id: 's1', date: '2026-04-15', time: '09:00', available: true },
-      { id: 's2', date: '2026-04-15', time: '10:30', available: true },
-      { id: 's3', date: '2026-04-15', time: '14:00', available: false },
-      { id: 's4', date: '2026-04-16', time: '09:30', available: true },
+      { id: 's1', date: '2026-05-15', time: '09:00', available: true },
+      { id: 's2', date: '2026-05-15', time: '10:30', available: true },
+      { id: 's3', date: '2026-05-15', time: '14:00', available: false },
+      { id: 's4', date: '2026-05-16', time: '09:30', available: true },
+      { id: 's5', date: '2026-05-16', time: '11:00', available: true },
+      { id: 's6', date: '2026-05-19', time: '08:00', available: true },
     ],
   },
   {
@@ -45,9 +47,10 @@ export const mockHemocenters: Hemocenter[] = [
       'O-': 'low',
     },
     availableSlots: [
-      { id: 's5', date: '2026-04-15', time: '11:00', available: true },
-      { id: 's6', date: '2026-04-16', time: '15:30', available: true },
-      { id: 's7', date: '2026-04-17', time: '08:00', available: true },
+      { id: 's7', date: '2026-05-15', time: '11:00', available: true },
+      { id: 's8', date: '2026-05-16', time: '15:30', available: true },
+      { id: 's9', date: '2026-05-17', time: '08:00', available: true },
+      { id: 's10', date: '2026-05-20', time: '09:00', available: true },
     ],
   },
   {
@@ -69,8 +72,8 @@ export const mockHemocenters: Hemocenter[] = [
       'O-': 'stable',
     },
     availableSlots: [
-      { id: 's8', date: '2026-04-17', time: '10:00', available: true },
-      { id: 's9', date: '2026-04-18', time: '14:00', available: true },
+      { id: 's11', date: '2026-05-17', time: '10:00', available: true },
+      { id: 's12', date: '2026-05-18', time: '14:00', available: true },
     ],
   },
 ];
