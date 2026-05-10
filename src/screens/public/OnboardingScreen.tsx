@@ -1,0 +1,108 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '../../components/ui/Button';
+import { useAppState } from '../../hooks/useAppState';
+
+interface OnboardingSlide {
+  title: string;
+  description: string;
+  icon: string;
+}
+
+const slides: OnboardingSlide[] = [
+  {
+    title: 'Doe sangue, salve vidas',
+    description: 'Sua doação pode salvar até 4 vidas. Vamos começar?',
+    icon: '🩸',
+  },
+  {
+    title: 'Veja onde seu tipo é necessário',
+    description: 'Acompanhe em tempo real a necessidade de seu tipo sanguíneo nos hemocentros próximos.',
+    icon: '📊',
+  },
+  {
+    title: 'Agende em poucos passos',
+    description: 'Encontre um hemocentro, realize uma pré-triagem rápida e agende sua doação.',
+    icon: '📅',
+  },
+];
+
+export const OnboardingScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const { completeOnboarding } = useAppState();
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const handleNext = () => {
+    if (currentSlide < slides.length - 1) {
+      setCurrentSlide(currentSlide + 1);
+    } else {
+      completeOnboarding();
+      navigate('/login');
+    }
+  };
+
+  const handleSkip = () => {
+    completeOnboarding();
+    navigate('/login');
+  };
+
+  const slide = slides[currentSlide];
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 py-12">
+      {/* Skip button */}
+      <button
+        onClick={handleSkip}
+        className="absolute top-6 right-6 text-text-muted hover:text-text-default transition-colors text-sm font-semibold"
+      >
+        Pular
+      </button>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col items-center justify-center gap-8 text-center mb-12">
+        <div className="text-7xl">{slide.icon}</div>
+        <div>
+          <h1 className="display text-4xl font-bold text-primary mb-4">{slide.title}</h1>
+          <p className="text-text-secondary text-lg leading-relaxed">{slide.description}</p>
+        </div>
+      </div>
+
+      {/* Indicators */}
+      <div className="flex gap-2 mb-8">
+        {slides.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setCurrentSlide(index)}
+            className={`h-2 rounded-full transition-all ${
+              index === currentSlide
+                ? 'bg-primary w-8'
+                : 'bg-border w-2'
+            }`}
+            aria-label={`Ir para slide ${index + 1}`}
+          />
+        ))}
+      </div>
+
+      {/* Navigation */}
+      <div className="w-full space-y-3">
+        <Button
+          variant="primary"
+          size="md"
+          onClick={handleNext}
+          fullWidth
+        >
+          {currentSlide === slides.length - 1 ? 'Começar' : 'Próximo'}
+        </Button>
+        <Button
+          variant="ghost"
+          size="md"
+          onClick={() => currentSlide > 0 && setCurrentSlide(currentSlide - 1)}
+          fullWidth
+          disabled={currentSlide === 0}
+        >
+          Anterior
+        </Button>
+      </div>
+    </div>
+  );
+};

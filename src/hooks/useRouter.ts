@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useAppState } from '../app/providers/AppStateProvider';
+import { useAppState } from './useAppState';
 
 export const useRouter = () => {
   const navigate = useNavigate();

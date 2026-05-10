@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useState, ReactNode } from 'react';
 import type {
   UserProfile,
   Appointment,
@@ -34,7 +34,7 @@ interface AppContextType extends AppState {
   markNotificationAsRead: (id: string) => void;
 }
 
-const AppContext = createContext<AppContextType | undefined>(undefined);
+export const AppContext = createContext<AppContextType | undefined>(undefined);
 
 // Função auxiliar para carregar estado do localStorage
 const loadInitialState = (): AppState => {
@@ -171,10 +171,4 @@ export const AppStateProvider = ({ children }: { children: ReactNode }) => {
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
 
-export const useAppState = () => {
-  const context = useContext(AppContext);
-  if (!context) {
-    throw new Error('useAppState must be used within AppStateProvider');
-  }
-  return context;
-};
+

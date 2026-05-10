@@ -1,51 +1,52 @@
-import { createBrowserRouter } from 'react-router-dom';
-
-// Layout placeholder
-const PagePlaceholder = ({ title }: { title: string }) => (
-  <div className="flex flex-col items-center justify-center min-h-screen bg-background">
-    <div className="text-center">
-      <h1 className="h1 font-bold text-primary mb-4">{title}</h1>
-      <p className="text-text-secondary">Esta tela será implementada em breve</p>
-    </div>
-  </div>
-);
-
-// Placeholder pages
-const OnboardingPage = () => <PagePlaceholder title="🎯 Onboarding" />;
-const LoginPage = () => <PagePlaceholder title="🔐 Login" />;
-const RegisterPage = () => <PagePlaceholder title="✍️ Cadastro" />;
-const ForgotPasswordPage = () => <PagePlaceholder title="🔑 Recuperar Senha" />;
-const HomePage = () => <PagePlaceholder title="🏠 Home" />;
-const StocksPage = () => <PagePlaceholder title="🩸 Estoques" />;
-const SearchPage = () => <PagePlaceholder title="🔍 Buscar Hemocentro" />;
-const HemocenterDetailPage = () => <PagePlaceholder title="🏥 Detalhe Hemocentro" />;
-const ScreeningPage = () => <PagePlaceholder title="❓ Pré-triagem" />;
-const SchedulePage = () => <PagePlaceholder title="📅 Agendamento" />;
-const ScheduleSuccessPage = () => <PagePlaceholder title="✅ Agendamento Confirmado" />;
-const HistoryPage = () => <PagePlaceholder title="📋 Histórico" />;
-const NotificationsPage = () => <PagePlaceholder title="🔔 Notificações" />;
-const ProfilePage = () => <PagePlaceholder title="👤 Perfil" />;
-const SettingsPage = () => <PagePlaceholder title="⚙️ Configurações" />;
-const FAQPage = () => <PagePlaceholder title="❓ FAQ" />;
-const NotFoundPage = () => <PagePlaceholder title="404 - Página Não Encontrada" />;
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { RootLayout } from './RootLayout';
+import { OnboardingScreen } from '../screens/public/OnboardingScreen';
+import { LoginScreen } from '../screens/public/LoginScreen';
+import { RegisterScreen } from '../screens/public/RegisterScreen';
+import { ForgotPasswordScreen } from '../screens/public/ForgotPasswordScreen';
+import { HomeScreen } from '../screens/main/HomeScreen';
+import { SearchScreen } from '../screens/main/SearchScreen';
+import { HistoryScreen } from '../screens/main/HistoryScreen';
+import { ProfileScreen } from '../screens/main/ProfileScreen';
+import {
+  StocksScreen,
+  HemocenterDetailScreen,
+  ScreeningScreen,
+  ScheduleScreen,
+  ScheduleSuccessScreen,
+  NotificationsScreen,
+  SettingsScreen,
+  FAQScreen,
+  NotFoundScreen,
+} from '../screens/main/OtherScreens';
 
 export const router = createBrowserRouter([
-  { path: '/onboarding', element: <OnboardingPage /> },
-  { path: '/login', element: <LoginPage /> },
-  { path: '/register', element: <RegisterPage /> },
-  { path: '/forgot-password', element: <ForgotPasswordPage /> },
-  { path: '/home', element: <HomePage /> },
-  { path: '/', element: <HomePage /> },
-  { path: '/stocks', element: <StocksPage /> },
-  { path: '/search', element: <SearchPage /> },
-  { path: '/hemocenter/:id', element: <HemocenterDetailPage /> },
-  { path: '/screening/:hemocenterId', element: <ScreeningPage /> },
-  { path: '/schedule/:hemocenterId', element: <SchedulePage /> },
-  { path: '/schedule/success/:appointmentId', element: <ScheduleSuccessPage /> },
-  { path: '/history', element: <HistoryPage /> },
-  { path: '/notifications', element: <NotificationsPage /> },
-  { path: '/profile', element: <ProfilePage /> },
-  { path: '/settings', element: <SettingsPage /> },
-  { path: '/faq', element: <FAQPage /> },
-  { path: '*', element: <NotFoundPage /> },
+  {
+    element: <RootLayout />,
+    children: [
+      // Public routes
+      { path: '/onboarding', element: <OnboardingScreen /> },
+      { path: '/login', element: <LoginScreen /> },
+      { path: '/register', element: <RegisterScreen /> },
+      { path: '/forgot-password', element: <ForgotPasswordScreen /> },
+      { path: '/faq', element: <FAQScreen /> },
+
+      // Main routes
+      { path: '/home', element: <HomeScreen /> },
+      { path: '/', element: <Navigate to="/home" replace /> },
+      { path: '/stocks', element: <StocksScreen /> },
+      { path: '/search', element: <SearchScreen /> },
+      { path: '/hemocenter/:id', element: <HemocenterDetailScreen /> },
+      { path: '/screening/:hemocenterId', element: <ScreeningScreen /> },
+      { path: '/schedule/:hemocenterId', element: <ScheduleScreen /> },
+      { path: '/schedule/success/:appointmentId', element: <ScheduleSuccessScreen /> },
+      { path: '/history', element: <HistoryScreen /> },
+      { path: '/notifications', element: <NotificationsScreen /> },
+      { path: '/profile', element: <ProfileScreen /> },
+      { path: '/settings', element: <SettingsScreen /> },
+
+      // 404
+      { path: '*', element: <NotFoundScreen /> },
+    ],
+  },
 ]);

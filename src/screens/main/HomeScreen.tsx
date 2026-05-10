@@ -1,0 +1,226 @@
+import React, { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Badge } from '../../components/ui/Badge';
+import { TopBar } from '../../components/ui/TopBar';
+import { BottomNav } from '../../components/ui/BottomNav';
+import { ImpactSummary } from '../../components/domain/ImpactSummary';
+import { HemocenterCard } from '../../components/domain/HemocenterCard';
+import { AppointmentCard } from '../../components/domain/AppointmentCard';
+import { useAppState } from '../../hooks/useAppState';
+import { mockHemocenters } from '../../data/mockHemocenters';
+
+export const HomeScreen: React.FC = () => {
+  const navigate = useNavigate();
+  const { user, appointments, notifications } = useAppState();
+
+  // Notificações não lidas
+  const unreadNotifications = useMemo(
+    () => notifications.filter((n) => !n.read),
+    [notifications]
+  );
+
+  // Hemocentros próximos (distância < 10km)
+  const nearbyHemocenters = useMemo(
+    () => mockHemocenters.filter((h) => h.distanceKm < 10),
+    []
+  );
+
+  // Próximo agendamento (primeira data futura)
+  const nextAppointment = useMemo(() => {
+    const now = new Date();
+    return appointments
+      .filter((a) => a.status === 'scheduled' && new Date(a.date) > now)
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
+  }, [appointments]);
+
+  // Estoque crítico do tipo sanguíneo do usuário
+  const userBloodTypeStocks = useMemo(() => {
+    if (!user?.bloodType) return null;
+
+    const bloodType = user.bloodType as keyof typeof mockHemocenters[0]['stock'];
+    const criticalStocks = nearbyHemocenters
+      .filter((h) => h.stock[bloodType] === 'critical')
+      .map((h) => h.name);
+
+    if (criticalStocks.length === 0) return null;
+
+    return {
+      bloodType: user.bloodType,
+      count: criticalStocks.length,
+      hemocenters: criticalStocks,
+    };
+  }, [user?.bloodType, nearbyHemocenters]);
+
+  const navItems = [
+    { label: 'Início', path: '/home', icon: '🏠' },
+    { label: 'Buscar', path: '/search', icon: '🔍' },
+    { label: 'Agenda', path: '/history', icon: '📅' },
+    { label: 'Perfil', path: '/profile', icon: '👤' },
+  ];
+
+  const getHemocenterName = (hemocenterId: string) => {
+    return mockHemocenters.find((h) => h.id === hemocenterId)?.name || 'Hemocentro';
+  };
+
+  return (
+    <div className="min-h-screen bg-background pb-24 flex flex-col">
+      {/* Top Bar com notificação */}
+      <TopBar
+        title="Doe+"
+        showBackButton={false}
+        rightAction={
+          unreadNotifications.length > 0
+            ? {
+                label: 'Notificações',
+                icon: (
+                  <div className="relative">
+                    <span className="text-2xl">🔔</span>
+                    <span className="absolute -top-1 -right-1 bg-error text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                      {unreadNotifications.length}
+                    </span>
+                  </div>
+                ),
+                onClick: () => navigate('/notifications'),
+              }
+            : {
+                label: 'Notificações',
+                icon: '🔔',
+                onClick: () => navigate('/notifications'),
+              }
+        }
+      />
+
+      {/* Content */}
+      <div className="flex-1 px-6 py-6 space-y-6">
+        {/* Welcome */}
+        <div>
+          <h1 className="h1 font-bold text-text-default mb-1">
+            Bem-vindo, {user?.name || 'visitante'}!
+          </h1>
+          <p className="text-text-secondary">
+            Sua doação pode salvar até 4 vidas
+          </p>
+        </div>
+
+        {/* Impact Summary - only for logged in users */}
+        {!user?.isGuest && (
+          <ImpactSummary
+            donationsCount={user?.donationsCount || 0}
+            livesHelped={(user?.donationsCount || 0) * 4}
+          />
+        )}
+
+        {/* Blood Type Critical Alert */}
+        {userBloodTypeStocks && (
+          <Card variant="highlight">
+            <div className="flex gap-3 items-start">
+              <span className="text-2xl">⚠</span>
+              <div className="flex-1">
+                <h3 className="h3 font-bold text-error mb-1">
+                  Seu tipo {userBloodTypeStocks.bloodType} está crítico!
+                </h3>
+                <p className="text-sm text-text-secondary mb-2">
+                  {userBloodTypeStocks.count} hemocentro(s) próximo(s) precisa(m) urgentemente
+                </p>
+                <p className="text-xs text-text-muted">
+                  {userBloodTypeStocks.hemocenters.join(', ')}
+                </p>
+              </div>
+            </div>
+          </Card>
+        )}
+
+        {/* Main CTA */}
+        <Button
+          variant="primary"
+          size="md"
+          onClick={() => navigate('/search')}
+          fullWidth
+        >
+          {user?.isGuest ? '🔍 Buscar hemocentros' : '📅 Agendar doação'}
+        </Button>
+
+        {/* Next Appointment - only for logged in users */}
+        {!user?.isGuest && nextAppointment && (
+          <div>
+            <h2 className="h2 font-bold text-text-default mb-3">Próximo agendamento</h2>
+            <AppointmentCard
+              appointment={nextAppointment}
+              hemocenterName={getHemocenterName(nextAppointment.hemocenterId)}
+              onClick={() => navigate('/history')}
+            />
+          </div>
+        )}
+
+        {/* Nearby Hemocenters */}
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="h2 font-bold text-text-default">Hemocentros próximos</h2>
+            <button
+              onClick={() => navigate('/search')}
+              className="text-primary text-sm font-semibold hover:text-primary-dark transition-colors"
+            >
+              Ver todos →
+            </button>
+          </div>
+          <div className="space-y-3">
+            {nearbyHemocenters.slice(0, 3).map((hemocenter) => (
+              <HemocenterCard
+                key={hemocenter.id}
+                hemocenter={hemocenter}
+                onClick={() => navigate(`/hemocenter/${hemocenter.id}`)}
+                showStock={false}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Blood Stocks Summary */}
+        <div>
+          <h2 className="h2 font-bold text-text-default mb-3">Estoques críticos</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {(['O-', 'O+', 'AB-', 'B-'] as const).map((bloodType) => {
+              const hemocentersWithCritical = mockHemocenters.filter(
+                (h) => h.stock[bloodType] === 'critical'
+              );
+              return (
+                <Card key={bloodType} variant="default">
+                  <div className="text-center">
+                    <p className="h3 font-bold text-error mb-1">{bloodType}</p>
+                    <Badge variant="critical" size="sm" className="mx-auto">
+                      {hemocentersWithCritical.length} crítico(s)
+                    </Badge>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Guest Info */}
+        {user?.isGuest && (
+          <Card variant="default">
+            <div className="text-center">
+              <p className="text-sm text-text-secondary mb-3">
+                Você está navegando como visitante
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => navigate('/login')}
+                fullWidth
+              >
+                Fazer login para agendar
+              </Button>
+            </div>
+          </Card>
+        )}
+      </div>
+
+      {/* Bottom Nav */}
+      <BottomNav items={navItems} />
+    </div>
+  );
+};
