@@ -36,13 +36,38 @@ interface AppContextType extends AppState {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+// Função auxiliar para carregar estado do localStorage
+const loadInitialState = (): AppState => {
+  const user = localStorage.getItem('user')
+    ? JSON.parse(localStorage.getItem('user')!)
+    : null;
+
+  const isOnboardingDone = localStorage.getItem('onboardingDone') === 'true';
+
+  const appointments = localStorage.getItem('appointments')
+    ? JSON.parse(localStorage.getItem('appointments')!)
+    : mockAppointments;
+
+  const notificationsRead = localStorage.getItem('notificationsRead')
+    ? JSON.parse(localStorage.getItem('notificationsRead')!)
+    : [];
+
+  // Marca notificações como lidas se estiverem na lista
+  const notifications = mockNotifications.map((n) => ({
+    ...n,
+    read: notificationsRead.includes(n.id) || n.read,
+  }));
+
+  return {
+    user,
+    isOnboardingDone,
+    appointments,
+    notifications,
+  };
+};
+
 export const AppStateProvider = ({ children }: { children: ReactNode }) => {
-  const [state, setState] = useState<AppState>({
-    user: null,
-    isOnboardingDone: localStorage.getItem('onboardingDone') === 'true',
-    appointments: mockAppointments,
-    notifications: mockNotifications,
-  });
+  const [state, setState] = useState<AppState>(loadInitialState);
 
   const loginMock = (email: string) => {
     const newUser = { ...mockUser, email };
@@ -88,27 +113,45 @@ export const AppStateProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const createAppointment = (appointment: Appointment) => {
-    setState((prev) => ({
-      ...prev,
-      appointments: [...prev.appointments, appointment],
-    }));
-    localStorage.setItem('appointments', JSON.stringify(state.appointments));
+    setState((prev) => {
+      const updated = [...prev.appointments, appointment];
+      localStorage.setItem('appointments', JSON.stringify(updated));
+      return {
+        ...prev,
+        appointments: updated,
+      };
+    });
   };
 
   const cancelAppointment = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      appointments: prev.appointments.filter((a) => a.id !== id),
-    }));
+    setState((prev) => {
+      const updated = prev.appointments.filter((a) => a.id !== id);
+      localStorage.setItem('appointments', JSON.stringify(updated));
+      return {
+        ...prev,
+        appointments: updated,
+      };
+    });
   };
 
   const markNotificationAsRead = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      notifications: prev.notifications.map((n) =>
+    setState((prev) => {
+      const updated = prev.notifications.map((n) =>
         n.id === id ? { ...n, read: true } : n
-      ),
-    }));
+      );
+
+      // Persiste o ID da notificação lida
+      const notificationsRead = JSON.parse(localStorage.getItem('notificationsRead') || '[]');
+      if (!notificationsRead.includes(id)) {
+        notificationsRead.push(id);
+        localStorage.setItem('notificationsRead', JSON.stringify(notificationsRead));
+      }
+
+      return {
+        ...prev,
+        notifications: updated,
+      };
+    });
   };
 
   const value: AppContextType = {

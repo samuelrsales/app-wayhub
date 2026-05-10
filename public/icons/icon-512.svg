@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background -->
+  <rect width="512" height="512" fill="#FF4D4F" rx="120"/>
+  
+  <!-- Droplet shape (blood drop) -->
+  <g transform="translate(256, 256)">
+    <!-- Blood drop -->
+    <path d="M 0 -120 C -50 -65 -80 -25 -80 25 C -80 90 -40 145 0 160 C 40 145 80 90 80 25 C 80 -25 50 -65 0 -120 Z" fill="#FFFFFF"/>
+    
+    <!-- Heart inside -->
+    <g transform="translate(0, -15)">
+      <path d="M -30 -20 C -40 -20 -50 -10 -50 0 C -50 20 0 50 0 50 C 0 50 50 20 50 0 C 50 -10 40 -20 30 -20 C 20 -20 10 -10 0 0 C -10 -10 -20 -20 -30 -20 Z" fill="#FF4D4F"/>
+    </g>
+  </g>
+  
+  <!-- Plus symbol for "Doe+" -->
+  <g transform="translate(256, 256)" fill="#FFFFFF" opacity="0.9">
+    <text x="0" y="115" font-size="120" font-weight="bold" text-anchor="middle" font-family="Poppins, sans-serif">+</text>
+  </g>
+</svg>

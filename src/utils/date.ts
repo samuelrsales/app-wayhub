@@ -1,0 +1,83 @@
+/**
+ * Formata data ISO para padrão brasileiro
+ * @param isoDate - Data em formato ISO (2026-05-10)
+ * @returns Data formatada (10/05/2026)
+ */
+export const formatDate = (isoDate: string): string => {
+  const date = new Date(isoDate);
+  return date.toLocaleDateString('pt-BR');
+};
+
+/**
+ * Formata data e hora para exibição
+ * @param isoDate - Data em formato ISO (2026-05-10)
+ * @param time - Hora em formato HH:mm
+ * @returns Exemplo: "10/05/2026 às 09:00"
+ */
+export const formatDateTime = (isoDate: string, time: string): string => {
+  const date = formatDate(isoDate);
+  return `${date} às ${time}`;
+};
+
+/**
+ * Formata data relativa (ex: "em 2 dias", "hoje", "ontem")
+ */
+export const formatRelativeDate = (isoDate: string): string => {
+  const date = new Date(isoDate);
+  const today = new Date();
+  
+  const isToday =
+    date.getDate() === today.getDate() &&
+    date.getMonth() === today.getMonth() &&
+    date.getFullYear() === today.getFullYear();
+
+  if (isToday) return 'Hoje';
+
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const isTomorrow =
+    date.getDate() === tomorrow.getDate() &&
+    date.getMonth() === tomorrow.getMonth() &&
+    date.getFullYear() === tomorrow.getFullYear();
+
+  if (isTomorrow) return 'Amanhã';
+
+  const daysAhead = Math.ceil((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+  if (daysAhead > 0) {
+    return `em ${daysAhead} dia${daysAhead > 1 ? 's' : ''}`;
+  }
+
+  const daysBefore = Math.abs(daysAhead);
+  return `há ${daysBefore} dia${daysBefore > 1 ? 's' : ''}`;
+};
+
+/**
+ * Parseia uma data ISO para objeto Date
+ */
+export const parseDate = (isoDate: string): Date => {
+  return new Date(isoDate);
+};
+
+/**
+ * Obtém data em 60 dias (próxima doação possível)
+ */
+export const getNextDonationDate = (lastDonationDate: string): string => {
+  const date = new Date(lastDonationDate);
+  date.setDate(date.getDate() + 60);
+  return date.toISOString().split('T')[0]; // Retorna YYYY-MM-DD
+};
+
+/**
+ * Calcula dias restantes para próxima doação
+ */
+export const getDaysUntilNextDonation = (lastDonationDate: string): number => {
+  const nextDate = new Date(lastDonationDate);
+  nextDate.setDate(nextDate.getDate() + 60);
+
+  const today = new Date();
+  const daysRemaining = Math.ceil((nextDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+  return Math.max(0, daysRemaining);
+};
