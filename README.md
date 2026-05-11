@@ -1,38 +1,92 @@
-# Doe+ — Documentação do MVP PWA
+# Doe+
 
-Este pacote é a fonte única de verdade para desenvolver o **Doe+**, um PWA mobile-first de doação de sangue.
+PWA mobile-first de doação de sangue desenvolvido como MVP frontend com `React + Vite + TypeScript + Tailwind CSS`.
 
-## Escopo fechado
+## Como rodar
 
-- Plataforma: **PWA 100% mobile**, portrait.
-- Stack: **React + Vite + TypeScript + Tailwind CSS + Vercel**.
-- Backend: **não implementar**.
-- Dados: **mockados localmente**.
-- Persistência: **LocalStorage** para simular sessão, perfil, agendamentos e preferências.
-- Dark mode: **não implementar**.
-- Desktop/tablet: **não otimizar**.
-- Dashboard administrativo: **fora do MVP**.
-- App: **somente frontend interativo**, com comportamento próximo de produção.
+```bash
+npm install
+npm run dev
+```
 
-## Arquivos
+App local padrão:
 
-| Arquivo | Finalidade |
-|---|---|
-| `SDD.md` | Documento técnico principal do produto, escopo, rotas, telas, componentes e regras. |
-| `DESIGN_SYSTEM.md` | Tokens visuais, cores adaptadas do Figma, tipografia, componentes e uso semântico. |
-| `HARNESS_ENGINEERING.md` | Contratos de implementação, fluxos de validação, critérios de aceite e regressões proibidas. |
-| `AGENTS.md` | Instruções para IAs/desenvolvedores trabalharem no projeto sem desviar do escopo. |
+- `http://localhost:5173`
 
-## Regra de divergência
+## Como buildar
 
-Se houver conflito entre documentação, Figma, implementação ou interpretação de escopo, **parar e perguntar ao responsável**, apresentando uma recomendação objetiva. Não escolher silenciosamente.
+```bash
+npm run build
+npm run preview
+```
 
-## Prioridade de decisão
+## Escopo do MVP
 
-1. `AGENTS.md`
-2. `SDD.md`
-3. `DESIGN_SYSTEM.md`
-4. `HARNESS_ENGINEERING.md`
-5. Código existente do projeto
-6. Figma como referência visual, adaptado ao tema de doação de sangue
+- Frontend-only, sem backend e sem API real.
+- Dados 100% mockados em arquivos locais.
+- Persistência local via `LocalStorage`.
+- PWA mobile-first em modo portrait.
+- Login, cadastro e recuperação de senha mockados.
+- Busca de hemocentros, pré-triagem, agendamento, histórico, notificações, perfil e FAQ.
 
+## Principais fluxos
+
+1. `onboarding -> login/cadastro/visitante -> home`
+2. `visitante -> busca -> tentativa de agendamento -> login`
+3. `usuário logado -> pré-triagem apta -> agendamento -> histórico`
+4. `usuário logado -> pré-triagem inapta -> bloqueio com motivo`
+5. `perfil -> edição -> refresh -> dados persistidos`
+6. `notificações -> marcar como lida -> persistência local`
+
+## Funcionalidades principais
+
+- Home com alerta de estoque baseado no tipo sanguíneo do perfil.
+- Busca e detalhe de hemocentros com horários mockados.
+- Pré-triagem com bloqueio quando houver impedimento temporário.
+- Agendamento liberado apenas após resultado apto.
+- Histórico com próximos agendamentos e registros concluídos/cancelados.
+- Perfil com nome, e-mail, cidade, tipo sanguíneo, total de doações, vidas impactadas e próxima doação possível.
+- Configurações simples com notificações simuladas on/off e logout.
+- FAQ com requisitos, preparo, impedimentos temporários e itens para levar no dia.
+
+## Persistência local
+
+O projeto salva localmente:
+
+- onboarding concluído
+- sessão mockada
+- perfil do usuário
+- agendamentos
+- notificações lidas
+- preferência de notificações simuladas
+- rascunho de pré-triagem
+
+## Limitações intencionais
+
+- Não existe backend.
+- Não existe autenticação real.
+- Não existe integração com hemocentros reais.
+- Não existe dashboard administrativo.
+- Não existe dark mode.
+- Não há foco em desktop ou tablet.
+- Notificações, agenda, estoques e elegibilidade são simulações de frontend.
+
+## Publicação na Vercel
+
+Este projeto está pronto para deploy estático.
+
+Passos sugeridos:
+
+1. Importar o repositório na Vercel.
+2. Manter o framework detectado como `Vite`.
+3. Usar os comandos padrão:
+   - `Build Command`: `npm run build`
+   - `Output Directory`: `dist`
+4. Publicar.
+
+## Documentação de apoio
+
+- `AGENTS.md`
+- `SDD.md`
+- `DESIGN_SYSTEM.md`
+- `HARNESS_ENGINEERING.md`

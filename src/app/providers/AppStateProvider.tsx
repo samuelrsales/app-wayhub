@@ -3,18 +3,21 @@ import type {
   UserProfile,
   Appointment,
   AppNotification,
+  AppPreferences,
   ScreeningAnswer,
   ScreeningDraft,
   ScreeningResult,
 } from '../../types/domain';
 import { mockGuestUser, mockUser } from '../../data/mockUser';
-import { mockAppointments, mockNotifications } from '../../data/mockAppointments';
+import { mockAppointments } from '../../data/mockAppointments';
+import { mockNotifications } from '../../data/mockNotifications';
 
 const STORAGE_KEYS = {
   user: 'user',
   onboardingDone: 'onboardingDone',
   appointments: 'appointments',
   notificationsRead: 'notificationsRead',
+  preferences: 'preferences',
   screeningDraft: 'screeningDraft',
 } as const;
 
@@ -23,6 +26,7 @@ interface AppState {
   isOnboardingDone: boolean;
   appointments: Appointment[];
   notifications: AppNotification[];
+  preferences: AppPreferences;
   screeningDraft?: ScreeningDraft;
 }
 
@@ -49,6 +53,7 @@ interface AppContextType extends AppState {
   createAppointment: (input: CreateAppointmentInput) => Appointment | null;
   cancelAppointment: (id: string) => void;
   markNotificationAsRead: (id: string) => void;
+  updatePreferences: (preferences: Partial<AppPreferences>) => void;
 }
 
 export const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -78,6 +83,9 @@ const loadInitialState = (): AppState => {
     localStorage.getItem(STORAGE_KEYS.screeningDraft),
     undefined
   );
+  const preferences = safeParse<AppPreferences>(localStorage.getItem(STORAGE_KEYS.preferences), {
+    notificationsEnabled: true,
+  });
 
   const notifications = mockNotifications.map((notification) => ({
     ...notification,
@@ -89,6 +97,7 @@ const loadInitialState = (): AppState => {
     isOnboardingDone,
     appointments,
     notifications,
+    preferences,
     screeningDraft,
   };
 };
@@ -239,6 +248,22 @@ export const AppStateProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const updatePreferences = (preferences: Partial<AppPreferences>) => {
+    setState((prev) => {
+      const updatedPreferences = {
+        ...prev.preferences,
+        ...preferences,
+      };
+
+      localStorage.setItem(STORAGE_KEYS.preferences, JSON.stringify(updatedPreferences));
+
+      return {
+        ...prev,
+        preferences: updatedPreferences,
+      };
+    });
+  };
+
   const value: AppContextType = {
     ...state,
     loginMock,
@@ -251,6 +276,7 @@ export const AppStateProvider = ({ children }: { children: ReactNode }) => {
     createAppointment,
     cancelAppointment,
     markNotificationAsRead,
+    updatePreferences,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

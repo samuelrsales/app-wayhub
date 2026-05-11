@@ -360,7 +360,7 @@ Home -> Completar perfil -> Salvar tipo sanguíneo -> Home personalizada
   "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#FF4D4F",
-  "background_color": "#F8F8F8",
+  "background_color": "#FFFFFF",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }

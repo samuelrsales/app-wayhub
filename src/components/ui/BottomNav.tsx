@@ -16,14 +16,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({ items }) => {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-surface border-t border-border safe-area-bottom">
-      <div className="flex items-center justify-around h-20 px-1">
+      <div className="mx-auto flex h-20 w-full max-w-[420px] items-center justify-around px-1">
         {items.map((item) => {
           const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
           return (
             <Link
               key={item.path}
               to={item.path}
-              className="flex-1 flex flex-col items-center justify-center h-full gap-1 text-[11px] font-semibold transition-colors"
+              className="flex h-full flex-1 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
+              aria-current={isActive ? 'page' : undefined}
             >
               <div
                 className={`flex items-center justify-center h-7 w-7 ${

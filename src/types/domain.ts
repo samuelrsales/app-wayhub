@@ -81,3 +81,7 @@ export interface ScreeningDraft {
   result?: ScreeningResult;
   completedAt?: string;
 }
+
+export interface AppPreferences {
+  notificationsEnabled: boolean;
+}

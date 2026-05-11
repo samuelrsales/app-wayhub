@@ -2,6 +2,9 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
   BadgeCheck,
+  BellOff,
+  BellRing,
+  BookHeart,
   CalendarClock,
   CheckCircle2,
   Clock3,
@@ -22,10 +25,14 @@ import { BottomNav } from '../../components/ui/BottomNav';
 import { AppointmentSlotPicker } from '../../components/domain/AppointmentSlotPicker';
 import { AppointmentSummary } from '../../components/domain/AppointmentSummary';
 import { BloodStockCard } from '../../components/domain/BloodStockCard';
+import { EmptyState } from '../../components/domain/EmptyState';
+import { NotificationItem } from '../../components/domain/NotificationItem';
 import { ScreeningQuestion } from '../../components/domain/ScreeningQuestion';
 import { ScreeningResultCard } from '../../components/domain/ScreeningResultCard';
 import { SlotPreview } from '../../components/domain/SlotPreview';
+import { SegmentedControl } from '../../components/ui/Switch';
 import { useAppState } from '../../hooks/useAppState';
+import { faqSections } from '../../data/faqContent';
 import { mockHemocenters } from '../../data/mockHemocenters';
 import { mockStocks, stockStatusConfig } from '../../data/mockStocks';
 import { screeningQuestions } from '../../data/screeningQuestions';
@@ -72,7 +79,7 @@ export const StocksScreen: React.FC = () => {
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar title="Estoques" onBack={() => navigate('/home')} />
 
-      <div className="flex-1 px-6 py-6 space-y-6">
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6 space-y-6">
         <div>
           <h2 className="text-2xl font-bold text-text-default">Termômetro de Estoques</h2>
           {criticalTypes.length > 0 && (
@@ -194,6 +201,7 @@ export const HemocenterDetailScreen: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { user } = useAppState();
+  const requiresLogin = !user || user.isGuest;
 
   const hemocenter = useMemo(() => mockHemocenters.find((item) => item.id === id), [id]);
   const availableSlotsCount = useMemo(
@@ -234,7 +242,7 @@ export const HemocenterDetailScreen: React.FC = () => {
     <div className="min-h-screen bg-background pb-32 flex flex-col">
       <TopBar title="Detalhes" onBack={() => navigate(-1)} />
 
-      <div className="flex-1 px-6 py-6 space-y-6">
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6 space-y-6">
         <div>
           <div className="mb-1 flex items-start justify-between gap-3">
             <h1 className="flex-1 text-2xl font-bold leading-tight text-text-default">
@@ -367,11 +375,11 @@ export const HemocenterDetailScreen: React.FC = () => {
         >
           {availableSlotsCount === 0
             ? 'Sem horários disponíveis'
-            : user?.isGuest
+              : requiresLogin
               ? 'Fazer login para iniciar pré-triagem'
               : 'Iniciar pré-triagem'}
         </Button>
-        {user?.isGuest && availableSlotsCount > 0 && (
+        {requiresLogin && availableSlotsCount > 0 && (
           <p className="mt-2 text-center text-xs text-text-muted">
             Faça login para agendar sua doação
           </p>
@@ -473,7 +481,7 @@ export const ScreeningScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar title="Pré-triagem" onBack={handleBack} />
-      <div className="flex-1 px-6 py-6 space-y-6">
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6 space-y-6">
         <div className="space-y-2">
           <p className="text-sm text-text-secondary">
             {hemocenter.name} · {hemocenter.city}
@@ -584,7 +592,7 @@ export const ScheduleScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-background pb-28 flex flex-col">
       <TopBar title="Agendar" onBack={() => navigate(`/screening/${hemocenterId}`)} />
-      <div className="flex-1 px-6 py-6 space-y-6">
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6 space-y-6">
         <div className="space-y-2">
           <p className="text-sm text-text-secondary">Pré-triagem aprovada</p>
           <h2 className="text-2xl font-bold text-text-default">Escolha sua data e horário</h2>
@@ -663,7 +671,7 @@ export const ScheduleSuccessScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar title="Sucesso" onBack={() => navigate('/history')} />
-      <div className="flex-1 px-6 py-6 space-y-6">
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6 space-y-6">
         <Card variant="highlight" className="space-y-4 text-center">
           <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary-soft text-primary">
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
@@ -711,15 +719,69 @@ export const ScheduleSuccessScreen: React.FC = () => {
 
 export const NotificationsScreen: React.FC = () => {
   const navigate = useNavigate();
+  const { user, notifications, preferences, markNotificationAsRead, updatePreferences } =
+    useAppState();
+
+  if (!user || user.isGuest) {
+    return <Navigate to="/login?redirectTo=%2Fnotifications" replace />;
+  }
+
+  const unreadCount = notifications.filter((notification) => !notification.read).length;
 
   return (
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar title="Notificações" onBack={() => navigate('/home')} />
-      <div className="flex-1 px-6 py-6">
-        <h2 className="mb-3 text-2xl font-bold text-text-default">Minhas notificações</h2>
-        <Card variant="default">
-          <p className="text-text-secondary">Esta tela será implementada em breve</p>
-        </Card>
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6">
+        <div className="space-y-6">
+          <div>
+            <h2 className="mb-1 text-2xl font-bold text-text-default">Minhas notificações</h2>
+            <p className="text-sm text-text-secondary">
+              Alertas mockados de estoque, agenda e elegibilidade ficam salvos localmente.
+            </p>
+          </div>
+
+          {preferences.notificationsEnabled ? (
+            <>
+              <Card variant="highlight" className="flex items-center gap-3">
+                <BellRing className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold text-text-default">
+                    {unreadCount} notificação(ões) não lida(s)
+                  </p>
+                  <p className="text-sm text-text-secondary">
+                    Toque em um card ou use o botão para marcar como lida.
+                  </p>
+                </div>
+              </Card>
+
+              {notifications.length > 0 ? (
+                <div className="space-y-3">
+                  {notifications.map((notification) => (
+                    <NotificationItem
+                      key={notification.id}
+                      notification={notification}
+                      onMarkAsRead={markNotificationAsRead}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <EmptyState
+                  icon={<BellOff className="h-12 w-12" aria-hidden="true" />}
+                  title="Nenhuma notificação por aqui"
+                  description="Quando houver novos alertas simulados, eles aparecerão nesta lista."
+                />
+              )}
+            </>
+          ) : (
+            <EmptyState
+              icon={<BellOff className="h-12 w-12" aria-hidden="true" />}
+              title="Notificações pausadas"
+              description="Ative novamente nas configurações para voltar a receber alertas simulados do Doe+."
+              actionLabel="Ativar notificações"
+              onAction={() => updatePreferences({ notificationsEnabled: true })}
+            />
+          )}
+        </div>
       </div>
       <BottomNav items={mainNavItems} />
     </div>
@@ -728,15 +790,62 @@ export const NotificationsScreen: React.FC = () => {
 
 export const SettingsScreen: React.FC = () => {
   const navigate = useNavigate();
+  const { user, preferences, updatePreferences, logout } = useAppState();
+
+  if (!user || user.isGuest) {
+    return <Navigate to="/login?redirectTo=%2Fsettings" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar title="Configurações" onBack={() => navigate('/profile')} />
-      <div className="flex-1 px-6 py-6">
-        <h2 className="mb-3 text-2xl font-bold text-text-default">Configurações</h2>
-        <Card variant="default">
-          <p className="text-text-secondary">Esta tela será implementada em breve</p>
-        </Card>
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6">
+        <div className="space-y-6">
+          <div>
+            <h2 className="mb-1 text-2xl font-bold text-text-default">Configurações</h2>
+            <p className="text-sm text-text-secondary">
+              Controle alertas simulados e a sessão local deste dispositivo.
+            </p>
+          </div>
+
+          <Card variant="default" className="space-y-4">
+            <div>
+              <p className="font-semibold text-text-default">Notificações simuladas</p>
+              <p className="mt-1 text-sm text-text-secondary">
+                Quando desativadas, o badge da Home some e a tela de notificações fica pausada.
+              </p>
+            </div>
+            <SegmentedControl
+              options={[
+                { value: 'on', label: 'Ativadas' },
+                { value: 'off', label: 'Desativadas' },
+              ]}
+              value={preferences.notificationsEnabled ? 'on' : 'off'}
+              onChange={(value) =>
+                updatePreferences({ notificationsEnabled: value === 'on' })
+              }
+            />
+          </Card>
+
+          <Card variant="default" className="space-y-2">
+            <p className="font-semibold text-text-default">Sobre esta sessão</p>
+            <p className="text-sm text-text-secondary">
+              Login, perfil, agenda e leituras de notificação são persistidos em `LocalStorage`
+              para simular comportamento de produção sem backend.
+            </p>
+          </Card>
+
+          <Button
+            variant="outline"
+            size="md"
+            onClick={() => {
+              logout();
+              navigate('/login', { replace: true });
+            }}
+          >
+            Logout
+          </Button>
+        </div>
       </div>
       <BottomNav items={mainNavItems} />
     </div>
@@ -749,11 +858,56 @@ export const FAQScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar title="Perguntas frequentes" onBack={() => navigate(-1)} />
-      <div className="flex-1 px-6 py-6">
-        <h2 className="mb-3 text-2xl font-bold text-text-default">FAQ</h2>
-        <Card variant="default">
-          <p className="text-text-secondary">Esta tela será implementada em breve</p>
-        </Card>
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6">
+        <div className="space-y-6">
+          <div>
+            <h2 className="mb-1 text-2xl font-bold text-text-default">FAQ e orientações</h2>
+            <p className="text-sm text-text-secondary">
+              Informações rápidas para ajudar no preparo antes da doação.
+            </p>
+          </div>
+
+          {faqSections.map((section) => (
+            <Card key={section.id} variant="default" className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+                  <BookHeart className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-text-default">{section.title}</h3>
+                  <p className="text-sm text-text-secondary">{section.description}</p>
+                </div>
+              </div>
+              <ul className="space-y-2">
+                {section.items.map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-sm text-text-secondary">
+                    <ShieldCheck
+                      className="mt-0.5 h-4 w-4 shrink-0 text-success"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ))}
+
+          <Card variant="highlight" className="space-y-3">
+            <div className="flex items-start gap-3">
+              <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <div>
+                <p className="font-semibold text-text-default">Dica importante</p>
+                <p className="text-sm text-text-secondary">
+                  Em caso de dúvida específica, a confirmação final sempre depende da equipe do
+                  hemocentro no dia do atendimento.
+                </p>
+              </div>
+            </div>
+            <Button variant="primary" size="sm" onClick={() => navigate('/search')}>
+              Buscar hemocentros
+            </Button>
+          </Card>
+        </div>
       </div>
     </div>
   );

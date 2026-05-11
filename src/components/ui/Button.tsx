@@ -21,15 +21,16 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ...props
     },
     ref
-  ) => {
+    ) => {
     const baseClass =
-      'flex items-center justify-center font-bold rounded-button transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
+      'flex min-h-12 items-center justify-center font-bold rounded-button transition-all duration-200 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 disabled:opacity-50 disabled:cursor-not-allowed';
 
     const variantClass = {
-      primary: 'bg-primary text-white active:bg-primary-dark',
-      secondary: 'bg-accent text-white active:opacity-80',
-      outline: 'bg-transparent border-2 border-primary text-primary active:bg-primary-soft',
-      ghost: 'bg-transparent text-primary active:bg-primary-soft',
+      primary: 'bg-primary text-white focus-visible:ring-primary/20 active:bg-primary-dark',
+      secondary: 'bg-accent text-white focus-visible:ring-accent/20 active:opacity-85',
+      outline:
+        'border-2 border-primary bg-transparent text-primary focus-visible:ring-primary/15 active:bg-primary-soft',
+      ghost: 'bg-transparent text-primary focus-visible:ring-primary/15 active:bg-primary-soft',
     }[variant];
 
     const sizeClass = {
@@ -42,6 +43,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || isLoading}
+        aria-busy={isLoading}
         className={`${baseClass} ${variantClass} ${sizeClass} ${fullWidth ? 'w-full' : ''} ${className}`}
         {...props}
       >

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { AppLogo } from '../../components/ui/AppLogo';
 import { Input } from '../../components/ui/Input';
+import { Select } from '../../components/ui/Select';
 import { TopBar } from '../../components/ui/TopBar';
 import { useAppState } from '../../hooks/useAppState';
 import type { BloodType } from '../../types/domain';
@@ -81,7 +82,7 @@ export const RegisterScreen: React.FC = () => {
         onBack={() => navigate('/login')}
       />
 
-      <div className="flex-1 px-6 py-6">
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6">
         {/* Title */}
         <div className="mb-8 text-center">
           <AppLogo className="mx-auto w-[240px] max-w-full" />
@@ -140,24 +141,14 @@ export const RegisterScreen: React.FC = () => {
           />
 
           {/* Blood Type Select */}
-          <div>
-            <label className="block text-sm font-semibold text-text-default mb-2">
-              Tipo sanguíneo (opcional)
-            </label>
-            <select
-              value={formData.bloodType}
-              onChange={(e) => setFormData({ ...formData, bloodType: e.target.value as BloodType | '' })}
-              disabled={loading}
-              className="w-full px-4 h-14 rounded-button border border-border bg-surface text-base font-sans focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-            >
-              <option value="">Selecione um tipo</option>
-              {bloodTypes.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Tipo sanguíneo (opcional)"
+            value={formData.bloodType}
+            onChange={(e) => setFormData({ ...formData, bloodType: e.target.value as BloodType | '' })}
+            disabled={loading}
+            placeholder="Selecione um tipo"
+            options={bloodTypes.map((type) => ({ value: type, label: type }))}
+          />
         </div>
 
         {/* Terms */}
@@ -170,31 +161,33 @@ export const RegisterScreen: React.FC = () => {
       </div>
 
       {/* Bottom action */}
-      <div className="fixed bottom-0 left-0 right-0 bg-surface border-t border-border px-6 py-4 space-y-3 safe-area-bottom">
-        <Button
-          variant="primary"
-          size="md"
-          onClick={handleRegister}
-          isLoading={loading}
-          fullWidth
-        >
-          Criar conta
-        </Button>
-        <Button
-          variant="ghost"
-          size="md"
-          onClick={() =>
-            navigate(
-              redirectTo !== '/home'
-                ? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
-                : '/login'
-            )
-          }
-          fullWidth
-          disabled={loading}
-        >
-          Voltar ao login
-        </Button>
+      <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-surface px-6 py-4 space-y-3 safe-area-bottom">
+        <div className="mx-auto w-full max-w-[420px] space-y-3">
+          <Button
+            variant="primary"
+            size="md"
+            onClick={handleRegister}
+            isLoading={loading}
+            fullWidth
+          >
+            Criar conta
+          </Button>
+          <Button
+            variant="ghost"
+            size="md"
+            onClick={() =>
+              navigate(
+                redirectTo !== '/home'
+                  ? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
+                  : '/login'
+              )
+            }
+            fullWidth
+            disabled={loading}
+          >
+            Voltar ao login
+          </Button>
+        </div>
       </div>
     </div>
   );

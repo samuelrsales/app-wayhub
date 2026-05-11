@@ -4,7 +4,7 @@ Design baseado no Figma recebido, adaptado do contexto petshop/marketplace para 
 
 ## 1. Princípio visual
 
-Manter a estrutura visual mobile do Figma: cards arredondados, inputs altos, botões pill, navegação inferior e tipografia Poppins. Adaptar a identidade para doação de sangue usando vermelho como ação principal e azul/roxo original como apoio visual.
+Manter a estrutura visual mobile do Figma: cards arredondados, inputs altos, botões pill, navegação inferior e tipografia Inter. Adaptar a identidade para doação de sangue usando vermelho como ação principal e azul/roxo original como apoio visual.
 
 ## 2. Tokens de cor
 
@@ -22,7 +22,7 @@ Manter a estrutura visual mobile do Figma: cards arredondados, inputs altos, bot
   --color-info: #1890ff;
   --color-error: #ff4d4f;
 
-  --color-background: #f8f8f8;
+  --color-background: #ffffff;
   --color-surface: #ffffff;
 
   --color-text-strong: #000000;
@@ -72,7 +72,7 @@ theme: {
       success: '#52C41A',
       warning: '#FAAD14',
       info: '#1890FF',
-      background: '#F8F8F8',
+      background: '#FFFFFF',
       surface: '#FFFFFF',
       border: '#E5E4E3',
       text: {
@@ -84,7 +84,7 @@ theme: {
       }
     },
     fontFamily: {
-      sans: ['Poppins', 'sans-serif']
+      sans: ['Inter', 'sans-serif']
     },
     borderRadius: {
       card: '16px',
@@ -99,7 +99,7 @@ theme: {
 
 ## 5. Tipografia
 
-Fonte principal: **Poppins**.
+Fonte principal: **Inter**.
 
 | Token | Peso | Tamanho | Uso |
 |---|---:|---:|---|

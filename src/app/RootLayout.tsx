@@ -13,7 +13,7 @@ export const RootLayout = () => {
 
   useEffect(() => {
     // If onboarding not done and not on public path, redirect to onboarding
-    if (!isOnboardingDone && !isPublicPath && location.pathname !== '/home') {
+    if (!isOnboardingDone && !isPublicPath) {
       navigate('/onboarding', { replace: true });
     }
 

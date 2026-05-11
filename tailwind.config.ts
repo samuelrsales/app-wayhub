@@ -21,7 +21,7 @@ export default {
         warning: '#FAAD14',
         info: '#1890FF',
         error: '#FF4D4F',
-        background: '#F8F8F8',
+        background: '#FFFFFF',
         surface: '#FFFFFF',
         border: '#E5E4E3',
         text: {

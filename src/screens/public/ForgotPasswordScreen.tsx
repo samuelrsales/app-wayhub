@@ -86,7 +86,7 @@ export const ForgotPasswordScreen: React.FC = () => {
         }}
       />
 
-      <div className="flex-1 px-6 py-8 flex flex-col justify-center">
+      <div className="mx-auto flex-1 flex w-full max-w-[420px] flex-col justify-center px-6 py-8">
         {error && (
           <div className="bg-error/10 border border-error rounded-lg p-3 mb-6 flex gap-2">
             <TriangleAlert className="h-4 w-4 shrink-0 text-error mt-0.5" aria-hidden="true" />

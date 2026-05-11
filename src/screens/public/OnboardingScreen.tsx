@@ -60,7 +60,7 @@ export const OnboardingScreen: React.FC = () => {
       </button>
 
       {/* Content */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-6 text-center mb-10">
+      <div className="mb-10 flex max-w-[420px] flex-1 flex-col items-center justify-center gap-6 text-center">
         <div className="h-24 w-24 rounded-[28px] bg-primary-soft text-primary flex items-center justify-center shadow-soft">
           {slide.icon}
         </div>
@@ -87,7 +87,7 @@ export const OnboardingScreen: React.FC = () => {
       </div>
 
       {/* Navigation */}
-      <div className="w-full space-y-3">
+      <div className="w-full max-w-[420px] space-y-3">
         <Button
           variant="primary"
           size="md"

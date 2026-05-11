@@ -29,7 +29,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         rightAction={rightAction}
       />
 
-      <div className="flex-1 px-6 py-6">
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6">
         {children}
       </div>
 

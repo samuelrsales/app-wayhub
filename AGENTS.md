@@ -45,7 +45,7 @@ Não tomar decisões silenciosas em divergências de escopo, fluxo, cor principa
 
 - Usar vermelho `#FF4D4F` como cor principal do Doe+.
 - Usar `#4048FD` apenas como accent/foco secundário.
-- Usar Poppins como fonte principal.
+- Usar Inter como fonte principal.
 - Manter estética mobile do Figma: cards arredondados, botões pill, inputs altos, bottom nav.
 - Não criar modo escuro.
 - Não depender só de cor para comunicar erro/alerta.

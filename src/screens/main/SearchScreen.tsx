@@ -216,8 +216,8 @@ export const SearchScreen: React.FC = () => {
         )}
 
         {/* Aviso de distância mockada */}
-        <p className="text-xs text-text-muted text-center pb-2">
-          Distâncias simuladas. Ative a localização no perfil para dados reais.
+        <p className="pb-2 text-center text-xs text-text-muted">
+          Distâncias simuladas para este MVP frontend com dados locais.
         </p>
       </div>
     </MainLayout>

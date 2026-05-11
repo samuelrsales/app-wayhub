@@ -8,6 +8,7 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ variant = 'default', onClick, className = '', children, ...props }, ref) => {
     const baseClass = 'bg-surface rounded-card p-4 shadow-soft';
+    const isInteractive = variant === 'clickable' || Boolean(onClick);
 
     const variantClass = {
       default: '',
@@ -19,6 +20,16 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         onClick={onClick}
+        onKeyDown={(event) => {
+          if (!isInteractive || !onClick) return;
+
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onClick();
+          }
+        }}
+        role={isInteractive ? 'button' : undefined}
+        tabIndex={isInteractive ? 0 : undefined}
         className={`${baseClass} ${variantClass} ${className}`}
         {...props}
       >

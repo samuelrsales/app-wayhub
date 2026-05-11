@@ -16,12 +16,13 @@ import { isFutureAppointment } from '../../utils/date';
 
 export const HomeScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { user, appointments, notifications } = useAppState();
+  const { user, appointments, notifications, preferences } = useAppState();
+  const isGuestMode = !user || user.isGuest;
 
   // Notificações não lidas
   const unreadNotifications = useMemo(
-    () => notifications.filter((n) => !n.read),
-    [notifications]
+    () => (preferences.notificationsEnabled ? notifications.filter((n) => !n.read) : []),
+    [notifications, preferences.notificationsEnabled]
   );
 
   // Hemocentros próximos (distância < 10km)
@@ -97,7 +98,7 @@ export const HomeScreen: React.FC = () => {
       />
 
       {/* Content */}
-      <div className="flex-1 px-6 py-6 space-y-6">
+      <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6 space-y-6">
         {/* Welcome */}
         <div>
           <h1 className="h1 font-bold text-text-default mb-1">
@@ -109,7 +110,7 @@ export const HomeScreen: React.FC = () => {
         </div>
 
         {/* Impact Summary - only for logged in users */}
-        {!user?.isGuest && (
+        {!isGuestMode && (
           <ImpactSummary
             donationsCount={user?.donationsCount || 0}
             livesHelped={(user?.donationsCount || 0) * 4}
@@ -144,17 +145,17 @@ export const HomeScreen: React.FC = () => {
           fullWidth
         >
           <span className="inline-flex items-center justify-center gap-2">
-            {user?.isGuest ? (
+            {isGuestMode ? (
               <Search className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
             ) : (
               <Droplets className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
             )}
-            {user?.isGuest ? 'Buscar hemocentros' : 'Agendar doação'}
+            {isGuestMode ? 'Buscar hemocentros' : 'Agendar doação'}
           </span>
         </Button>
 
         {/* Next Appointment - only for logged in users */}
-        {!user?.isGuest && nextAppointment && (
+        {!isGuestMode && nextAppointment && (
           <div>
             <h2 className="h2 font-bold text-text-default mb-3">Próximo agendamento</h2>
             <AppointmentCard
@@ -214,7 +215,7 @@ export const HomeScreen: React.FC = () => {
         </div>
 
         {/* Guest Info */}
-        {user?.isGuest && (
+        {isGuestMode && (
           <Card variant="default">
             <div className="text-center">
               <p className="text-sm text-text-secondary mb-3">

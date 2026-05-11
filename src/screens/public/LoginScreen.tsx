@@ -48,7 +48,7 @@ export const LoginScreen: React.FC = () => {
         showBackButton={false}
       />
 
-      <div className="flex-1 px-6 py-8 flex flex-col justify-center">
+      <div className="mx-auto flex-1 flex w-full max-w-[420px] flex-col justify-center px-6 py-8">
         {/* Logo/Title */}
         <div className="text-center mb-8">
           <AppLogo className="mx-auto w-[250px] max-w-full" />

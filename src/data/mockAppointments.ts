@@ -1,4 +1,4 @@
-import type { Appointment, AppNotification } from '../types/domain';
+import type { Appointment } from '../types/domain';
 
 export const mockAppointments: Appointment[] = [
   {
@@ -28,24 +28,5 @@ export const mockAppointments: Appointment[] = [
     },
     createdAt: '2026-03-01T10:00:00.000Z',
     updatedAt: '2026-03-20T12:30:00.000Z',
-  },
-];
-
-export const mockNotifications: AppNotification[] = [
-  {
-    id: 'notif-001',
-    title: 'Estoque crítico',
-    message: 'Seu tipo sanguíneo O- está em nível crítico. Sua doação é urgente!',
-    type: 'stock',
-    read: false,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'notif-002',
-    title: 'Lembrete de agendamento',
-    message: 'Seu agendamento no Hemocentro Central é amanhã às 09:00.',
-    type: 'appointment',
-    read: true,
-    createdAt: new Date(Date.now() - 86400000).toISOString(),
   },
 ];
