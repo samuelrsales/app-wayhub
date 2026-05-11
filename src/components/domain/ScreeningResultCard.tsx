@@ -23,8 +23,8 @@ export const ScreeningResultCard: React.FC<ScreeningResultCardProps> = ({
 
   return (
     <Card
-      variant={isEligible ? 'highlight' : 'default'}
-      className={isEligible ? 'border-success bg-surface' : 'border border-error/20 bg-primary-soft'}
+      variant="default"
+      className={isEligible ? 'border-2 border-success/30' : 'border border-error/20 bg-primary-soft'}
     >
       <div className="space-y-5">
         <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-surface shadow-soft">
@@ -69,7 +69,7 @@ export const ScreeningResultCard: React.FC<ScreeningResultCardProps> = ({
         )}
 
         <div className="space-y-3">
-          <Button variant="primary" size="md" onClick={onPrimaryAction}>
+          <Button variant={isEligible ? 'success' : 'primary'} size="md" onClick={onPrimaryAction}>
             {primaryLabel}
           </Button>
           {onSecondaryAction && secondaryLabel && (

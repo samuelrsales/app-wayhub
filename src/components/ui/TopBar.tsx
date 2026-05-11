@@ -3,6 +3,7 @@ import { ChevronLeft } from 'lucide-react';
 
 export interface TopBarProps {
   title?: string;
+  titleElement?: React.ReactNode;
   onBack?: () => void;
   rightAction?: {
     icon?: React.ReactNode;
@@ -14,13 +15,14 @@ export interface TopBarProps {
 
 export const TopBar: React.FC<TopBarProps> = ({
   title,
+  titleElement,
   onBack,
   rightAction,
   showBackButton = true,
 }) => {
   return (
-    <div className="bg-surface border-b border-border sticky top-0 z-50 safe-area-top">
-      <div className="mx-auto flex h-14 w-full max-w-[420px] items-center justify-between px-4">
+    <div className="sticky top-0 z-50 safe-area-top w-full max-w-[420px] mx-auto bg-surface border-b border-border">
+      <div className="flex h-14 w-full items-center justify-between px-4">
         <div className="flex items-center gap-3">
           {showBackButton && onBack && (
             <button
@@ -31,7 +33,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               <ChevronLeft size={22} strokeWidth={2.4} aria-hidden="true" />
             </button>
           )}
-          {title && <h1 className="h3 font-bold text-text-default">{title}</h1>}
+          {titleElement ?? (title && <h1 className="h3 font-bold text-text-default">{title}</h1>)}
         </div>
 
         {rightAction && (

@@ -15,7 +15,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ items }) => {
   const location = useLocation();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-surface border-t border-border safe-area-bottom">
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[420px] bg-surface border-t border-border safe-area-bottom">
       <div className="mx-auto flex h-20 w-full max-w-[420px] items-center justify-around px-1">
         {items.map((item) => {
           const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');

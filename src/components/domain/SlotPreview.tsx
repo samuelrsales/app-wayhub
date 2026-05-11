@@ -49,18 +49,27 @@ export const SlotPreview: React.FC<SlotPreviewProps> = ({
           </p>
           <div className="flex flex-wrap gap-2">
             {dateSlots.map((slot) => {
+              if (disabled) {
+                return (
+                  <span
+                    key={slot.id}
+                    className="px-3 py-1.5 rounded-lg text-sm text-text-secondary bg-background border border-border"
+                  >
+                    {slot.time}
+                  </span>
+                );
+              }
               const isSelected = slot.id === selectedSlotId;
               return (
                 <button
                   key={slot.id}
-                  onClick={() => !disabled && onSelect?.(slot)}
-                  disabled={disabled}
+                  onClick={() => onSelect?.(slot)}
                   aria-pressed={isSelected}
                   className={`px-4 py-2 rounded-lg text-sm font-semibold border transition-all duration-150 min-h-[40px] ${
                     isSelected
                       ? 'bg-primary text-white border-primary'
                       : 'bg-surface text-text-default border-border active:bg-primary-soft'
-                  } disabled:opacity-50 disabled:cursor-not-allowed`}
+                  }`}
                 >
                   {slot.time}
                 </button>

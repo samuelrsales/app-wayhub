@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, ChevronRight, Droplets, Search, TriangleAlert } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
-import { Badge } from '../../components/ui/Badge';
 import { TopBar } from '../../components/ui/TopBar';
 import { BottomNav } from '../../components/ui/BottomNav';
+import { AppLogo } from '../../components/ui/AppLogo';
 import { ImpactSummary } from '../../components/domain/ImpactSummary';
 import { HemocenterCard } from '../../components/domain/HemocenterCard';
 import { AppointmentCard } from '../../components/domain/AppointmentCard';
@@ -73,7 +73,7 @@ export const HomeScreen: React.FC = () => {
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       {/* Top Bar com notificação */}
       <TopBar
-        title="Doe+"
+        titleElement={<AppLogo className="w-20" />}
         showBackButton={false}
         rightAction={
           unreadNotifications.length > 0
@@ -166,10 +166,14 @@ export const HomeScreen: React.FC = () => {
           </div>
         )}
 
-        {/* Nearby Hemocenters */}
+        {/* Hemocentros precisando do tipo sanguíneo do usuário */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="h2 font-bold text-text-default">Hemocentros próximos</h2>
+            <h2 className="h2 font-bold text-text-default">
+              {!isGuestMode && userBloodTypeStocks
+                ? 'Precisando do seu sangue'
+                : 'Hemocentros próximos'}
+            </h2>
             <button
               onClick={() => navigate('/search')}
               className="text-primary text-sm font-semibold hover:text-primary-dark transition-colors"
@@ -181,36 +185,19 @@ export const HomeScreen: React.FC = () => {
             </button>
           </div>
           <div className="space-y-3">
-            {nearbyHemocenters.slice(0, 3).map((hemocenter) => (
+            {(!isGuestMode && userBloodTypeStocks
+              ? nearbyHemocenters.filter(
+                  (h) => h.stock[user!.bloodType as keyof typeof h.stock] === 'critical'
+                )
+              : nearbyHemocenters.slice(0, 3)
+            ).map((hemocenter) => (
               <HemocenterCard
                 key={hemocenter.id}
                 hemocenter={hemocenter}
                 onClick={() => navigate(`/hemocenter/${hemocenter.id}`)}
-                showStock={false}
+                showStock
               />
             ))}
-          </div>
-        </div>
-
-        {/* Blood Stocks Summary */}
-        <div>
-          <h2 className="h2 font-bold text-text-default mb-3">Estoques críticos</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {(['O-', 'O+', 'AB-', 'B-'] as const).map((bloodType) => {
-              const hemocentersWithCritical = mockHemocenters.filter(
-                (h) => h.stock[bloodType] === 'critical'
-              );
-              return (
-                <Card key={bloodType} variant="default">
-                  <div className="text-center">
-                    <p className="h3 font-bold text-error mb-1">{bloodType}</p>
-                    <Badge variant="critical" size="sm" className="mx-auto">
-                      {hemocentersWithCritical.length} crítico(s)
-                    </Badge>
-                  </div>
-                </Card>
-              );
-            })}
           </div>
         </div>
 

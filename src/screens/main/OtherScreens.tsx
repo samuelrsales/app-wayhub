@@ -43,19 +43,6 @@ import { checkEligibility } from '../../utils/eligibility';
 
 const BLOOD_TYPES: BloodType[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
-const STOCK_STATUS_BADGE: Record<StockStatus, 'critical' | 'warning' | 'success' | 'info'> = {
-  critical: 'critical',
-  low: 'warning',
-  stable: 'success',
-  full: 'info',
-};
-
-const STOCK_STATUS_LABEL: Record<StockStatus, string> = {
-  critical: 'Crítico',
-  low: 'Baixo',
-  stable: 'Estável',
-  full: 'Completo',
-};
 
 const sortAnswersByQuestionOrder = (answers: ScreeningAnswer[]) =>
   [...answers].sort(
@@ -213,6 +200,22 @@ export const HemocenterDetailScreen: React.FC = () => {
     return BLOOD_TYPES.filter((bloodType) => hemocenter.stock[bloodType] === 'critical');
   }, [hemocenter]);
 
+  const userTypeIsCritical = useMemo(
+    () => !!user?.bloodType && criticalTypes.includes(user.bloodType as typeof criticalTypes[number]),
+    [user?.bloodType, criticalTypes]
+  );
+
+  const handleShare = async () => {
+    if (!hemocenter) return;
+    const types = userTypeIsCritical && user?.bloodType ? [user.bloodType] : criticalTypes;
+    const msg = `🩸 ${hemocenter.name} precisa urgentemente de doadores do tipo ${types.join(', ')}! Ajude salvando vidas. Acesse o Doe+ para agendar sua doação.`;
+    if (navigator.share) {
+      await navigator.share({ title: 'Doe+: doação urgente', text: msg }).catch(() => null);
+    } else {
+      await navigator.clipboard.writeText(msg).catch(() => null);
+    }
+  };
+
   const handleStartScreening = () => {
     if (!user || user.isGuest) {
       navigate(`/login?redirectTo=${encodeURIComponent(`/screening/${id}`)}`);
@@ -295,41 +298,26 @@ export const HemocenterDetailScreen: React.FC = () => {
           </div>
         </Card>
 
-        <div>
-          <h2 className="mb-3 text-lg font-bold text-text-default">Estoque por tipo sanguíneo</h2>
-          {criticalTypes.length > 0 && (
-            <div className="mb-3 flex items-center gap-2 rounded-lg bg-primary-soft p-3">
-              <TriangleAlert className="h-4 w-4 flex-shrink-0 text-error" aria-hidden="true" />
-              <p className="text-sm font-semibold text-error">
-                {criticalTypes.join(', ')} em estado crítico
-              </p>
+        {criticalTypes.length > 0 && (
+          <div className="rounded-lg bg-primary-soft p-4 space-y-3">
+            <div className="flex items-start gap-2">
+              <TriangleAlert className="h-4 w-4 flex-shrink-0 text-error mt-0.5" aria-hidden="true" />
+              <div className="flex-1">
+                <p className="text-sm font-bold text-error mb-0.5">Estoque crítico</p>
+                <p className="text-sm text-error/80">
+                  {criticalTypes.join(', ')} {criticalTypes.length === 1 ? 'precisa' : 'precisam'} de doadores urgentemente
+                </p>
+              </div>
             </div>
-          )}
-          <div className="grid grid-cols-4 gap-2">
-            {BLOOD_TYPES.map((bloodType) => {
-              const status = hemocenter.stock[bloodType];
-              const isUserType = user?.bloodType === bloodType;
-
-              return (
-                <div
-                  key={bloodType}
-                  className={`rounded-card bg-surface p-2 text-center shadow-soft ${
-                    isUserType ? 'ring-2 ring-primary' : ''
-                  }`}
-                >
-                  <p className="mb-1 text-sm font-bold text-text-default">{bloodType}</p>
-                  <Badge
-                    variant={STOCK_STATUS_BADGE[status]}
-                    size="sm"
-                    className="mx-auto px-1 py-0.5 text-[10px]"
-                  >
-                    {STOCK_STATUS_LABEL[status]}
-                  </Badge>
-                </div>
-              );
-            })}
+            <button
+              onClick={handleShare}
+              className="w-full flex items-center justify-center gap-2 rounded-lg border border-error/40 bg-white/60 px-4 py-2 text-sm font-semibold text-error transition-colors active:bg-white/90"
+            >
+              <HeartHandshake className="h-4 w-4" aria-hidden="true" />
+              {userTypeIsCritical ? 'Compartilhar — seu tipo está crítico aqui' : 'Compartilhar com outros doadores'}
+            </button>
           </div>
-        </div>
+        )}
 
         <div>
           <div className="mb-3 flex items-center justify-between">
@@ -365,7 +353,7 @@ export const HemocenterDetailScreen: React.FC = () => {
         </Card>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-surface px-6 py-4">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[420px] border-t border-border bg-surface px-6 py-4">
         <Button
           variant="primary"
           size="md"
@@ -460,7 +448,7 @@ export const ScreeningScreen: React.FC = () => {
     }
 
     if (currentIndex === 0) {
-      navigate(`/hemocenter/${hemocenterId}`);
+      navigate(-1);
       return;
     }
 
@@ -591,7 +579,7 @@ export const ScheduleScreen: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background pb-28 flex flex-col">
-      <TopBar title="Agendar" onBack={() => navigate(`/screening/${hemocenterId}`)} />
+      <TopBar title="Agendar" onBack={() => navigate(-1)} />
       <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6 space-y-6">
         <div className="space-y-2">
           <p className="text-sm text-text-secondary">Pré-triagem aprovada</p>
@@ -634,7 +622,7 @@ export const ScheduleScreen: React.FC = () => {
         )}
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-surface px-6 py-4">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[420px] border-t border-border bg-surface px-6 py-4">
         <Button variant="primary" size="md" onClick={handleConfirm} disabled={!selectedSlot}>
           Confirmar agendamento
         </Button>
@@ -672,12 +660,12 @@ export const ScheduleSuccessScreen: React.FC = () => {
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar title="Sucesso" onBack={() => navigate('/history')} />
       <div className="mx-auto flex-1 w-full max-w-[420px] px-6 py-6 space-y-6">
-        <Card variant="highlight" className="space-y-4 text-center">
-          <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary-soft text-primary">
+        <Card variant="default" className="space-y-4 text-center border-2 border-success/30">
+          <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-text-default">Agendamento confirmado</h2>
+            <h2 className="text-2xl font-bold text-success">Agendamento confirmado</h2>
             <p className="mt-2 text-sm text-text-secondary">
               Seu horário foi reservado com sucesso. Obrigado por seguir com a doação.
             </p>
@@ -707,7 +695,7 @@ export const ScheduleSuccessScreen: React.FC = () => {
           </div>
         </div>
 
-        <Button variant="primary" size="md" onClick={() => navigate('/history')}>
+        <Button variant="success" size="md" onClick={() => navigate('/history')}>
           Ir para Histórico
         </Button>
       </div>

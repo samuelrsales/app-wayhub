@@ -2,7 +2,7 @@ import React from 'react';
 import { Loader2 } from 'lucide-react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'success';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
   fullWidth?: boolean;
@@ -31,6 +31,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       outline:
         'border-2 border-primary bg-transparent text-primary focus-visible:ring-primary/15 active:bg-primary-soft',
       ghost: 'bg-transparent text-primary focus-visible:ring-primary/15 active:bg-primary-soft',
+      success: 'bg-success text-white focus-visible:ring-success/20 active:opacity-90',
     }[variant];
 
     const sizeClass = {
