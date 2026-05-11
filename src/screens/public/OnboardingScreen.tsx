@@ -13,7 +13,7 @@ interface OnboardingSlide {
 const slides: OnboardingSlide[] = [
   {
     title: 'Doe sangue, salve vidas',
-    description: 'Sua doação pode salvar até 4 vidas. Vamos começar?',
+    description: 'Sua doação salva vidas! Vamos começar?',
     icon: <Droplets className="h-11 w-11" strokeWidth={2.15} aria-hidden="true" />,
   },
   {
@@ -38,13 +38,13 @@ export const OnboardingScreen: React.FC = () => {
       setCurrentSlide(currentSlide + 1);
     } else {
       completeOnboarding();
-      navigate('/login');
+      navigate('/home', { replace: true });
     }
   };
 
   const handleSkip = () => {
     completeOnboarding();
-    navigate('/login');
+    navigate('/home', { replace: true });
   };
 
   const slide = slides[currentSlide];

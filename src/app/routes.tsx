@@ -1,5 +1,6 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import { RootLayout } from './RootLayout';
+import { RootRedirect } from './RootRedirect';
 import { OnboardingScreen } from '../screens/public/OnboardingScreen';
 import { LoginScreen } from '../screens/public/LoginScreen';
 import { RegisterScreen } from '../screens/public/RegisterScreen';
@@ -24,6 +25,9 @@ export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
+      // Root redirect - handles auth and onboarding logic
+      { path: '/', element: <RootRedirect /> },
+
       // Public routes
       { path: '/onboarding', element: <OnboardingScreen /> },
       { path: '/login', element: <LoginScreen /> },
@@ -33,7 +37,6 @@ export const router = createBrowserRouter([
 
       // Main routes
       { path: '/home', element: <HomeScreen /> },
-      { path: '/', element: <Navigate to="/home" replace /> },
       { path: '/stocks', element: <StocksScreen /> },
       { path: '/search', element: <SearchScreen /> },
       { path: '/hemocenter/:id', element: <HemocenterDetailScreen /> },

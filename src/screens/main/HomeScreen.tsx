@@ -105,7 +105,7 @@ export const HomeScreen: React.FC = () => {
             Bem-vindo, {user?.name || 'visitante'}!
           </h1>
           <p className="text-text-secondary">
-            Sua doação pode salvar até 4 vidas
+            Sua doação salva vidas!
           </p>
         </div>
 
