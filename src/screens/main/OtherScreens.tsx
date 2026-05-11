@@ -1,20 +1,61 @@
-import React, { useMemo } from 'react';
-import { AlertCircle, BadgeCheck, Clock3, Droplets, MapPin, Phone, Search, ShieldCheck, TriangleAlert } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  BadgeCheck,
+  CalendarClock,
+  CheckCircle2,
+  Clock3,
+  Droplets,
+  HeartHandshake,
+  MapPin,
+  Phone,
+  Search,
+  ShieldCheck,
+  TriangleAlert,
+} from 'lucide-react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { TopBar } from '../../components/ui/TopBar';
 import { BottomNav } from '../../components/ui/BottomNav';
+import { AppointmentSlotPicker } from '../../components/domain/AppointmentSlotPicker';
+import { AppointmentSummary } from '../../components/domain/AppointmentSummary';
 import { BloodStockCard } from '../../components/domain/BloodStockCard';
+import { ScreeningQuestion } from '../../components/domain/ScreeningQuestion';
+import { ScreeningResultCard } from '../../components/domain/ScreeningResultCard';
 import { SlotPreview } from '../../components/domain/SlotPreview';
-import { useNavigate, useParams } from 'react-router-dom';
 import { useAppState } from '../../hooks/useAppState';
 import { mockHemocenters } from '../../data/mockHemocenters';
 import { mockStocks, stockStatusConfig } from '../../data/mockStocks';
-import type { BloodType, StockStatus } from '../../types/domain';
+import { screeningQuestions } from '../../data/screeningQuestions';
 import { mainNavItems } from '../../data/navigation';
+import type { BloodType, ScreeningAnswer, StockStatus } from '../../types/domain';
+import { formatDateTime } from '../../utils/date';
+import { checkEligibility } from '../../utils/eligibility';
 
 const BLOOD_TYPES: BloodType[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+const STOCK_STATUS_BADGE: Record<StockStatus, 'critical' | 'warning' | 'success' | 'info'> = {
+  critical: 'critical',
+  low: 'warning',
+  stable: 'success',
+  full: 'info',
+};
+
+const STOCK_STATUS_LABEL: Record<StockStatus, string> = {
+  critical: 'Crítico',
+  low: 'Baixo',
+  stable: 'Estável',
+  full: 'Completo',
+};
+
+const sortAnswersByQuestionOrder = (answers: ScreeningAnswer[]) =>
+  [...answers].sort(
+    (left, right) =>
+      screeningQuestions.findIndex((question) => question.id === left.questionId) -
+      screeningQuestions.findIndex((question) => question.id === right.questionId)
+  );
 
 // ─── StocksScreen ────────────────────────────────────────────────────────────
 
@@ -32,24 +73,24 @@ export const StocksScreen: React.FC = () => {
       <TopBar title="Estoques" onBack={() => navigate('/home')} />
 
       <div className="flex-1 px-6 py-6 space-y-6">
-        {/* Título + contagem crítica */}
         <div>
-          <h2 className="text-2xl font-bold text-text-default">
-            Termômetro de Estoques
-          </h2>
+          <h2 className="text-2xl font-bold text-text-default">Termômetro de Estoques</h2>
           {criticalTypes.length > 0 && (
-            <p className="text-sm text-error font-semibold mt-1">
+            <p className="mt-1 text-sm font-semibold text-error">
               {criticalTypes.length} tipo(s) em estado crítico
             </p>
           )}
         </div>
 
-        {/* Legenda */}
         <div className="grid grid-cols-2 gap-2">
           {(Object.entries(stockStatusConfig) as [StockStatus, typeof stockStatusConfig[StockStatus]][]).map(
             ([statusKey, cfg]) => (
               <div key={statusKey} className="flex items-center gap-2">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ backgroundColor: cfg.color }} aria-hidden="true">
+                <span
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-white"
+                  style={{ backgroundColor: cfg.color }}
+                  aria-hidden="true"
+                >
                   {statusKey === 'critical' ? (
                     <TriangleAlert className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : statusKey === 'low' ? (
@@ -61,7 +102,7 @@ export const StocksScreen: React.FC = () => {
                   )}
                 </span>
                 <span
-                  className="w-3 h-3 rounded-full flex-shrink-0"
+                  className="h-3 w-3 rounded-full flex-shrink-0"
                   style={{ backgroundColor: cfg.color }}
                   aria-hidden="true"
                 />
@@ -71,9 +112,8 @@ export const StocksScreen: React.FC = () => {
           )}
         </div>
 
-        {/* Grid de tipos sanguíneos */}
         <div>
-          <p className="text-sm text-text-muted mb-3">
+          <p className="mb-3 text-sm text-text-muted">
             Dados agregados de todos os hemocentros cadastrados
           </p>
           <div className="grid grid-cols-2 gap-3">
@@ -89,24 +129,21 @@ export const StocksScreen: React.FC = () => {
           </div>
         </div>
 
-        {/* Info sobre tipo do usuário */}
         {user?.bloodType && (
           <Card variant="highlight">
-            <div className="flex gap-3 items-start">
-              <Droplets className="h-5 w-5 shrink-0 text-primary mt-0.5" aria-hidden="true" />
+            <div className="flex items-start gap-3">
+              <Droplets className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
               <div>
-                <p className="font-bold text-text-default">
-                  Seu tipo: {user.bloodType}
-                </p>
-                <p className="text-sm text-text-secondary mt-1">
+                <p className="font-bold text-text-default">Seu tipo: {user.bloodType}</p>
+                <p className="mt-1 text-sm text-text-secondary">
                   Status atual:{' '}
                   <span
                     className={
                       mockStocks[user.bloodType] === 'critical'
-                        ? 'text-error font-semibold'
+                        ? 'font-semibold text-error'
                         : mockStocks[user.bloodType] === 'low'
-                        ? 'text-warning font-semibold'
-                        : 'text-success font-semibold'
+                          ? 'font-semibold text-warning'
+                          : 'font-semibold text-success'
                     }
                   >
                     {stockStatusConfig[mockStocks[user.bloodType]].label}
@@ -131,7 +168,7 @@ export const StocksScreen: React.FC = () => {
 
         {!user?.bloodType && (
           <Card variant="default">
-            <p className="text-sm text-text-secondary text-center">
+            <p className="text-center text-sm text-text-secondary">
               Complete seu perfil para ver o status do seu tipo sanguíneo em destaque
             </p>
             <Button
@@ -153,45 +190,27 @@ export const StocksScreen: React.FC = () => {
 
 // ─── HemocenterDetailScreen ───────────────────────────────────────────────────
 
-const STOCK_STATUS_BADGE: Record<StockStatus, 'critical' | 'warning' | 'success' | 'info'> = {
-  critical: 'critical',
-  low: 'warning',
-  stable: 'success',
-  full: 'info',
-};
-
-const STOCK_STATUS_LABEL: Record<StockStatus, string> = {
-  critical: 'Crítico',
-  low: 'Baixo',
-  stable: 'Estável',
-  full: 'Completo',
-};
-
 export const HemocenterDetailScreen: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { user } = useAppState();
 
-  const hemocenter = useMemo(
-    () => mockHemocenters.find((h) => h.id === id),
-    [id]
-  );
-
+  const hemocenter = useMemo(() => mockHemocenters.find((item) => item.id === id), [id]);
   const availableSlotsCount = useMemo(
-    () => hemocenter?.availableSlots.filter((s) => s.available).length ?? 0,
+    () => hemocenter?.availableSlots.filter((slot) => slot.available).length ?? 0,
     [hemocenter]
   );
-
   const criticalTypes = useMemo(() => {
     if (!hemocenter) return [];
-    return BLOOD_TYPES.filter((bt) => hemocenter.stock[bt] === 'critical');
+    return BLOOD_TYPES.filter((bloodType) => hemocenter.stock[bloodType] === 'critical');
   }, [hemocenter]);
 
   const handleStartScreening = () => {
     if (!user || user.isGuest) {
-      navigate('/login');
+      navigate(`/login?redirectTo=${encodeURIComponent(`/screening/${id}`)}`);
       return;
     }
+
     navigate(`/screening/${id}`);
   };
 
@@ -200,13 +219,9 @@ export const HemocenterDetailScreen: React.FC = () => {
       <div className="min-h-screen bg-background flex flex-col">
         <TopBar title="Detalhes" onBack={() => navigate(-1)} />
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
-          <Search className="h-12 w-12 mb-4 text-primary" strokeWidth={2} aria-hidden="true" />
-          <h2 className="text-xl font-bold text-text-default mb-2">
-            Hemocentro não encontrado
-          </h2>
-          <p className="text-sm text-text-secondary mb-6">
-            Este hemocentro não está disponível.
-          </p>
+          <Search className="mb-4 h-12 w-12 text-primary" strokeWidth={2} aria-hidden="true" />
+          <h2 className="mb-2 text-xl font-bold text-text-default">Hemocentro não encontrado</h2>
+          <p className="mb-6 text-sm text-text-secondary">Este hemocentro não está disponível.</p>
           <Button variant="outline" size="sm" onClick={() => navigate('/search')} fullWidth={false}>
             Buscar hemocentros
           </Button>
@@ -220,52 +235,50 @@ export const HemocenterDetailScreen: React.FC = () => {
       <TopBar title="Detalhes" onBack={() => navigate(-1)} />
 
       <div className="flex-1 px-6 py-6 space-y-6">
-        {/* Cabeçalho */}
         <div>
-          <div className="flex items-start justify-between gap-3 mb-1">
-            <h1 className="text-2xl font-bold text-text-default leading-tight flex-1">
+          <div className="mb-1 flex items-start justify-between gap-3">
+            <h1 className="flex-1 text-2xl font-bold leading-tight text-text-default">
               {hemocenter.name}
             </h1>
             {hemocenter.distanceKm < 5 && (
-              <Badge variant="info" size="sm" className="flex-shrink-0 mt-1">
+              <Badge variant="info" size="sm" className="mt-1 flex-shrink-0">
                 Perto
               </Badge>
             )}
           </div>
           <p className="text-sm text-text-secondary">{hemocenter.city}</p>
-          <p className="text-sm text-primary font-semibold mt-1">
+          <p className="mt-1 text-sm font-semibold text-primary">
             {hemocenter.distanceKm < 1
               ? `${(hemocenter.distanceKm * 1000).toFixed(0)} m de distância`
               : `${hemocenter.distanceKm} km de distância`}
           </p>
         </div>
 
-        {/* Informações */}
         <Card variant="default">
           <div className="space-y-3">
-            <div className="flex gap-3 items-start">
-              <MapPin className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex items-start gap-3">
+              <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
               <div>
-                <p className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-0.5">
+                <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-text-muted">
                   Endereço
                 </p>
                 <p className="text-sm text-text-default">{hemocenter.address}</p>
                 <p className="text-xs text-text-muted">{hemocenter.city}</p>
               </div>
             </div>
-            <div className="flex gap-3 items-start">
-              <Clock3 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex items-start gap-3">
+              <Clock3 className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
               <div>
-                <p className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-0.5">
+                <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-text-muted">
                   Horário
                 </p>
                 <p className="text-sm text-text-default">{hemocenter.openingHours}</p>
               </div>
             </div>
-            <div className="flex gap-3 items-start">
-              <Phone className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex items-start gap-3">
+              <Phone className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
               <div>
-                <p className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-0.5">
+                <p className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-text-muted">
                   Telefone
                 </p>
                 <p className="text-sm text-text-default">{hemocenter.phone}</p>
@@ -274,15 +287,12 @@ export const HemocenterDetailScreen: React.FC = () => {
           </div>
         </Card>
 
-        {/* Estoque por tipo sanguíneo */}
         <div>
-          <h2 className="text-lg font-bold text-text-default mb-3">
-            Estoque por tipo sanguíneo
-          </h2>
+          <h2 className="mb-3 text-lg font-bold text-text-default">Estoque por tipo sanguíneo</h2>
           {criticalTypes.length > 0 && (
-            <div className="flex items-center gap-2 mb-3 p-3 bg-primary-soft rounded-lg">
-              <TriangleAlert className="h-4 w-4 text-error flex-shrink-0" aria-hidden="true" />
-              <p className="text-sm text-error font-semibold">
+            <div className="mb-3 flex items-center gap-2 rounded-lg bg-primary-soft p-3">
+              <TriangleAlert className="h-4 w-4 flex-shrink-0 text-error" aria-hidden="true" />
+              <p className="text-sm font-semibold text-error">
                 {criticalTypes.join(', ')} em estado crítico
               </p>
             </div>
@@ -291,15 +301,20 @@ export const HemocenterDetailScreen: React.FC = () => {
             {BLOOD_TYPES.map((bloodType) => {
               const status = hemocenter.stock[bloodType];
               const isUserType = user?.bloodType === bloodType;
+
               return (
                 <div
                   key={bloodType}
-                  className={`bg-surface rounded-card p-2 text-center shadow-soft ${
+                  className={`rounded-card bg-surface p-2 text-center shadow-soft ${
                     isUserType ? 'ring-2 ring-primary' : ''
                   }`}
                 >
-                  <p className="text-sm font-bold text-text-default mb-1">{bloodType}</p>
-                  <Badge variant={STOCK_STATUS_BADGE[status]} size="sm" className="mx-auto text-[10px] px-1 py-0.5">
+                  <p className="mb-1 text-sm font-bold text-text-default">{bloodType}</p>
+                  <Badge
+                    variant={STOCK_STATUS_BADGE[status]}
+                    size="sm"
+                    className="mx-auto px-1 py-0.5 text-[10px]"
+                  >
                     {STOCK_STATUS_LABEL[status]}
                   </Badge>
                 </div>
@@ -308,27 +323,21 @@ export const HemocenterDetailScreen: React.FC = () => {
           </div>
         </div>
 
-        {/* Horários disponíveis */}
         <div>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-bold text-text-default">
-              Horários disponíveis
-            </h2>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-text-default">Horários disponíveis</h2>
             <span className="text-sm text-text-muted">{availableSlotsCount} vaga(s)</span>
           </div>
           <SlotPreview slots={hemocenter.availableSlots} disabled />
           {availableSlotsCount === 0 && (
-            <p className="text-xs text-text-muted text-center mt-2">
+            <p className="mt-2 text-center text-xs text-text-muted">
               Novos horários são liberados regularmente
             </p>
           )}
         </div>
 
-        {/* Orientações */}
         <Card variant="default">
-          <h3 className="text-sm font-bold text-text-default mb-2">
-            Antes de vir, lembre-se:
-          </h3>
+          <h3 className="mb-2 text-sm font-bold text-text-default">Antes de vir, lembre-se:</h3>
           <ul className="space-y-1">
             {[
               'Estar em bom estado de saúde',
@@ -336,8 +345,11 @@ export const HemocenterDetailScreen: React.FC = () => {
               'Não estar em jejum (comer antes)',
               'Trazer documento com foto',
             ].map((item) => (
-              <li key={item} className="flex gap-2 items-start text-sm text-text-secondary">
-                <ShieldCheck className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-success" aria-hidden="true" />
+              <li key={item} className="flex items-start gap-2 text-sm text-text-secondary">
+                <ShieldCheck
+                  className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-success"
+                  aria-hidden="true"
+                />
                 {item}
               </li>
             ))}
@@ -345,8 +357,7 @@ export const HemocenterDetailScreen: React.FC = () => {
         </Card>
       </div>
 
-      {/* CTA fixo no bottom */}
-      <div className="fixed bottom-0 left-0 right-0 px-6 py-4 bg-surface border-t border-border">
+      <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-surface px-6 py-4">
         <Button
           variant="primary"
           size="md"
@@ -357,11 +368,11 @@ export const HemocenterDetailScreen: React.FC = () => {
           {availableSlotsCount === 0
             ? 'Sem horários disponíveis'
             : user?.isGuest
-            ? 'Fazer login para iniciar pré-triagem'
-            : 'Iniciar pré-triagem'}
+              ? 'Fazer login para iniciar pré-triagem'
+              : 'Iniciar pré-triagem'}
         </Button>
         {user?.isGuest && availableSlotsCount > 0 && (
-          <p className="text-xs text-text-muted text-center mt-2">
+          <p className="mt-2 text-center text-xs text-text-muted">
             Faça login para agendar sua doação
           </p>
         )}
@@ -370,55 +381,333 @@ export const HemocenterDetailScreen: React.FC = () => {
   );
 };
 
-// ─── Telas placeholder (implementadas em fases futuras) ───────────────────────
+// ─── ScreeningScreen ─────────────────────────────────────────────────────────
 
 export const ScreeningScreen: React.FC = () => {
   const navigate = useNavigate();
+  const { hemocenterId } = useParams<{ hemocenterId: string }>();
+  const { user, screeningDraft, saveScreeningDraft, clearScreeningDraft } = useAppState();
+  const hemocenter = useMemo(
+    () => mockHemocenters.find((item) => item.id === hemocenterId),
+    [hemocenterId]
+  );
+  const activeDraft =
+    screeningDraft && screeningDraft.hemocenterId === hemocenterId ? screeningDraft : undefined;
+  const initialAnswers = useMemo(
+    () => sortAnswersByQuestionOrder(activeDraft?.answers ?? []),
+    [activeDraft]
+  );
+  const initialResult = activeDraft?.result;
+  const [answers, setAnswers] = useState<ScreeningAnswer[]>(initialAnswers);
+  const [result, setResult] = useState(initialResult);
+  const initialQuestionIndex = initialResult
+    ? screeningQuestions.length - 1
+    : Math.min(initialAnswers.length, screeningQuestions.length - 1);
+  const [currentIndex, setCurrentIndex] = useState(initialQuestionIndex);
+
+  if (!hemocenterId || !hemocenter) {
+    return <Navigate to="/search" replace />;
+  }
+
+  if (!user || user.isGuest) {
+    return (
+      <Navigate
+        to={`/login?redirectTo=${encodeURIComponent(`/screening/${hemocenterId}`)}`}
+        replace
+      />
+    );
+  }
+
+  const currentQuestion = screeningQuestions[currentIndex];
+
+  const handleAnswer = (answerValue: boolean) => {
+    const nextAnswers = sortAnswersByQuestionOrder([
+      ...answers.filter((answer) => answer.questionId !== currentQuestion.id),
+      {
+        questionId: currentQuestion.id,
+        answer: answerValue,
+      },
+    ]);
+
+    setAnswers(nextAnswers);
+
+    const nextResult = checkEligibility(nextAnswers, screeningQuestions);
+    const isLastQuestion = currentIndex === screeningQuestions.length - 1;
+
+    if (!nextResult.eligible || isLastQuestion) {
+      setResult(nextResult);
+      saveScreeningDraft(hemocenterId, nextAnswers, nextResult);
+      return;
+    }
+
+    saveScreeningDraft(hemocenterId, nextAnswers);
+    setCurrentIndex((prev) => prev + 1);
+  };
+
+  const handleBack = () => {
+    if (result) {
+      setResult(undefined);
+      saveScreeningDraft(hemocenterId, answers);
+      return;
+    }
+
+    if (currentIndex === 0) {
+      navigate(`/hemocenter/${hemocenterId}`);
+      return;
+    }
+
+    const previousQuestion = screeningQuestions[currentIndex - 1];
+    const nextAnswers = answers.filter((answer) => answer.questionId !== previousQuestion.id);
+    setAnswers(nextAnswers);
+    setCurrentIndex((prev) => prev - 1);
+    saveScreeningDraft(hemocenterId, nextAnswers);
+  };
+
+  const handleRestart = () => {
+    setAnswers([]);
+    setResult(undefined);
+    setCurrentIndex(0);
+    clearScreeningDraft();
+  };
 
   return (
     <div className="min-h-screen bg-background pb-24 flex flex-col">
-      <TopBar title="Pré-triagem" onBack={() => navigate(-1)} />
-      <div className="flex-1 px-6 py-6">
-        <h2 className="text-2xl font-bold text-text-default mb-3">Pré-triagem</h2>
-        <Card variant="default">
-          <p className="text-text-secondary">Esta tela será implementada em breve</p>
-        </Card>
+      <TopBar title="Pré-triagem" onBack={handleBack} />
+      <div className="flex-1 px-6 py-6 space-y-6">
+        <div className="space-y-2">
+          <p className="text-sm text-text-secondary">
+            {hemocenter.name} · {hemocenter.city}
+          </p>
+          <h2 className="text-2xl font-bold text-text-default">
+            Responda antes de escolher seu horário
+          </h2>
+          <p className="text-sm text-text-secondary">
+            Esta etapa simula uma checagem inicial e controla o acesso ao agendamento.
+          </p>
+        </div>
+
+        {result ? (
+          <ScreeningResultCard
+            result={result}
+            primaryLabel={result.eligible ? 'Escolher data e horário' : 'Voltar ao hemocentro'}
+            onPrimaryAction={() =>
+              result.eligible
+                ? navigate(`/schedule/${hemocenterId}`)
+                : navigate(`/hemocenter/${hemocenterId}`)
+            }
+            secondaryLabel={result.eligible ? 'Refazer pré-triagem' : 'Responder novamente'}
+            onSecondaryAction={handleRestart}
+          />
+        ) : (
+          <ScreeningQuestion
+            question={currentQuestion}
+            currentQuestion={currentIndex + 1}
+            totalQuestions={screeningQuestions.length}
+            onYes={() => handleAnswer(true)}
+            onNo={() => handleAnswer(false)}
+            canGoBack
+            onBack={handleBack}
+          />
+        )}
       </div>
     </div>
   );
 };
+
+// ─── ScheduleScreen ──────────────────────────────────────────────────────────
 
 export const ScheduleScreen: React.FC = () => {
   const navigate = useNavigate();
+  const { hemocenterId } = useParams<{ hemocenterId: string }>();
+  const { user, screeningDraft, createAppointment } = useAppState();
+  const hemocenter = useMemo(
+    () => mockHemocenters.find((item) => item.id === hemocenterId),
+    [hemocenterId]
+  );
+
+  if (!hemocenterId || !hemocenter) {
+    return <Navigate to="/search" replace />;
+  }
+
+  if (!user || user.isGuest) {
+    return (
+      <Navigate
+        to={`/login?redirectTo=${encodeURIComponent(`/screening/${hemocenterId}`)}`}
+        replace
+      />
+    );
+  }
+
+  if (
+    screeningDraft?.hemocenterId !== hemocenterId ||
+    !screeningDraft.result ||
+    !screeningDraft.result.eligible
+  ) {
+    return <Navigate to={`/screening/${hemocenterId}`} replace />;
+  }
+
+  const availableSlots = hemocenter.availableSlots.filter((slot) => slot.available);
+  const screeningResult = screeningDraft.result;
+  const fallbackSlot = availableSlots[0];
+
+  if (!fallbackSlot) {
+    return <Navigate to={`/hemocenter/${hemocenterId}`} replace />;
+  }
+
+  const [selectedDate, setSelectedDate] = useState(fallbackSlot?.date);
+  const [selectedSlotId, setSelectedSlotId] = useState<string>();
+  const selectedSlot = availableSlots.find((slot) => slot.id === selectedSlotId);
+  const summaryDate = selectedSlot?.date || selectedDate || fallbackSlot?.date || '';
+  const summaryTime = selectedSlot?.time || 'Selecione um horário';
+
+  const handleSelectDate = (date: string) => {
+    setSelectedDate(date);
+    setSelectedSlotId(undefined);
+  };
+
+  const handleConfirm = () => {
+    if (!selectedSlot) return;
+
+    const appointment = createAppointment({
+      hemocenterId,
+      slotId: selectedSlot.id,
+      date: selectedSlot.date,
+      time: selectedSlot.time,
+      screeningResult,
+    });
+
+    if (appointment) {
+      navigate(`/schedule/success/${appointment.id}`);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-background pb-24 flex flex-col">
-      <TopBar title="Agendar" onBack={() => navigate(-1)} />
-      <div className="flex-1 px-6 py-6">
-        <h2 className="text-2xl font-bold text-text-default mb-3">Agendar doação</h2>
-        <Card variant="default">
-          <p className="text-text-secondary">Esta tela será implementada em breve</p>
-        </Card>
+    <div className="min-h-screen bg-background pb-28 flex flex-col">
+      <TopBar title="Agendar" onBack={() => navigate(`/screening/${hemocenterId}`)} />
+      <div className="flex-1 px-6 py-6 space-y-6">
+        <div className="space-y-2">
+          <p className="text-sm text-text-secondary">Pré-triagem aprovada</p>
+          <h2 className="text-2xl font-bold text-text-default">Escolha sua data e horário</h2>
+          <p className="text-sm text-text-secondary">
+            Seu agendamento só será confirmado depois que um horário for selecionado.
+          </p>
+        </div>
+
+        <AppointmentSummary
+          hemocenter={hemocenter}
+          date={summaryDate}
+          time={summaryTime}
+          title="Hemocentro escolhido"
+        />
+
+        <AppointmentSlotPicker
+          slots={hemocenter.availableSlots}
+          selectedDate={selectedDate}
+          selectedSlotId={selectedSlotId}
+          onSelectDate={handleSelectDate}
+          onSelectSlot={setSelectedSlotId}
+        />
+
+        {!selectedSlot && (
+          <Card variant="default">
+            <p className="text-sm text-text-secondary">
+              Escolha um slot para liberar a confirmação do agendamento.
+            </p>
+          </Card>
+        )}
+
+        {selectedSlot && (
+          <Card variant="highlight" className="space-y-2">
+            <p className="text-sm font-bold text-text-default">Resumo rápido</p>
+            <p className="text-sm text-text-secondary">
+              {formatDateTime(selectedSlot.date, selectedSlot.time)}
+            </p>
+          </Card>
+        )}
+      </div>
+
+      <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-surface px-6 py-4">
+        <Button variant="primary" size="md" onClick={handleConfirm} disabled={!selectedSlot}>
+          Confirmar agendamento
+        </Button>
       </div>
     </div>
   );
 };
+
+// ─── ScheduleSuccessScreen ───────────────────────────────────────────────────
 
 export const ScheduleSuccessScreen: React.FC = () => {
   const navigate = useNavigate();
+  const { appointmentId } = useParams<{ appointmentId: string }>();
+  const { user, appointments } = useAppState();
+
+  if (!user || user.isGuest) {
+    return <Navigate to="/login?redirectTo=%2Fhistory" replace />;
+  }
+
+  const appointment = appointments.find(
+    (item) => item.id === appointmentId && item.userId === user.id
+  );
+
+  if (!appointment) {
+    return <Navigate to="/history" replace />;
+  }
+
+  const hemocenter = mockHemocenters.find((item) => item.id === appointment.hemocenterId);
+
+  if (!hemocenter) {
+    return <Navigate to="/history" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-background pb-24 flex flex-col">
-      <TopBar title="Sucesso" onBack={() => navigate('/home')} />
-      <div className="flex-1 px-6 py-6">
-        <h2 className="text-2xl font-bold text-text-default mb-3">Agendamento confirmado</h2>
-        <Card variant="default">
-          <p className="text-text-secondary">Esta tela será implementada em breve</p>
+      <TopBar title="Sucesso" onBack={() => navigate('/history')} />
+      <div className="flex-1 px-6 py-6 space-y-6">
+        <Card variant="highlight" className="space-y-4 text-center">
+          <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary-soft text-primary">
+            <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-text-default">Agendamento confirmado</h2>
+            <p className="mt-2 text-sm text-text-secondary">
+              Seu horário foi reservado com sucesso. Obrigado por seguir com a doação.
+            </p>
+          </div>
         </Card>
+
+        <AppointmentSummary hemocenter={hemocenter} date={appointment.date} time={appointment.time} />
+
+        <Card variant="default" className="space-y-3">
+          <div className="flex items-center gap-2">
+            <HeartHandshake className="h-5 w-5 text-primary" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-text-default">Orientações antes da doação</h3>
+          </div>
+          <ul className="space-y-2 text-sm text-text-secondary">
+            <li>Alimente-se bem antes de sair de casa.</li>
+            <li>Leve um documento com foto para o atendimento.</li>
+            <li>Hidrate-se bastante ao longo do dia.</li>
+          </ul>
+        </Card>
+
+        <div className="rounded-card bg-accent-soft p-4">
+          <div className="flex items-start gap-3">
+            <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+            <p className="text-sm text-text-default">
+              Acompanhe este compromisso na sua agenda para cancelar ou revisar os detalhes.
+            </p>
+          </div>
+        </div>
+
+        <Button variant="primary" size="md" onClick={() => navigate('/history')}>
+          Ir para Histórico
+        </Button>
       </div>
     </div>
   );
 };
+
+// ─── Telas auxiliares ────────────────────────────────────────────────────────
 
 export const NotificationsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -427,7 +716,7 @@ export const NotificationsScreen: React.FC = () => {
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar title="Notificações" onBack={() => navigate('/home')} />
       <div className="flex-1 px-6 py-6">
-        <h2 className="text-2xl font-bold text-text-default mb-3">Minhas notificações</h2>
+        <h2 className="mb-3 text-2xl font-bold text-text-default">Minhas notificações</h2>
         <Card variant="default">
           <p className="text-text-secondary">Esta tela será implementada em breve</p>
         </Card>
@@ -444,7 +733,7 @@ export const SettingsScreen: React.FC = () => {
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar title="Configurações" onBack={() => navigate('/profile')} />
       <div className="flex-1 px-6 py-6">
-        <h2 className="text-2xl font-bold text-text-default mb-3">Configurações</h2>
+        <h2 className="mb-3 text-2xl font-bold text-text-default">Configurações</h2>
         <Card variant="default">
           <p className="text-text-secondary">Esta tela será implementada em breve</p>
         </Card>
@@ -461,7 +750,7 @@ export const FAQScreen: React.FC = () => {
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar title="Perguntas frequentes" onBack={() => navigate(-1)} />
       <div className="flex-1 px-6 py-6">
-        <h2 className="text-2xl font-bold text-text-default mb-3">FAQ</h2>
+        <h2 className="mb-3 text-2xl font-bold text-text-default">FAQ</h2>
         <Card variant="default">
           <p className="text-text-secondary">Esta tela será implementada em breve</p>
         </Card>
@@ -476,14 +765,12 @@ export const NotFoundScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6">
       <div className="text-center">
-        <p className="text-7xl mb-4">404</p>
-        <h1 className="text-3xl font-bold text-primary mb-2">Página não encontrada</h1>
-        <p className="text-text-secondary mb-6">
-          Desculpe, não conseguimos encontrar esta página.
-        </p>
+        <p className="mb-4 text-7xl">404</p>
+        <h1 className="mb-2 text-3xl font-bold text-primary">Página não encontrada</h1>
+        <p className="mb-6 text-text-secondary">Desculpe, não conseguimos encontrar esta página.</p>
         <button
           onClick={() => navigate('/home')}
-          className="text-primary text-sm font-semibold hover:text-primary-dark transition-colors"
+          className="text-sm font-semibold text-primary transition-colors hover:text-primary-dark"
         >
           Voltar para o início
         </button>

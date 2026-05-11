@@ -10,19 +10,18 @@ export const checkEligibility = (
   answers: ScreeningAnswer[],
   questions: ScreeningQuestion[]
 ): ScreeningResult => {
-  // Verifica se alguma resposta bloqueadora está marcada como "sim" (true)
   for (const answer of answers) {
     const question = questions.find((q) => q.id === answer.questionId);
     if (question && question.blockingWhen === answer.answer) {
       return {
         eligible: false,
         reason: question.reason,
-        retryAfterDays: 7, // Padrão: tentar em 7 dias
+        guidance: question.guidance,
+        retryAfterDays: question.retryAfterDays,
       };
     }
   }
 
-  // Se passou todas as validações, é apto
   return {
     eligible: true,
   };
@@ -37,6 +36,10 @@ export const formatScreeningResult = (result: ScreeningResult): string => {
   }
   
   let message = `Infelizmente você não está apto para doar.\n\nMotivo: ${result.reason}`;
+
+  if (result.guidance) {
+    message += `\n\nOrientação: ${result.guidance}`;
+  }
   
   if (result.retryAfterDays) {
     const retryDate = new Date();

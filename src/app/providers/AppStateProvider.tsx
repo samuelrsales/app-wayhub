@@ -1,24 +1,37 @@
-import { createContext, useState, ReactNode } from 'react';
+import { createContext, useState, type ReactNode } from 'react';
 import type {
   UserProfile,
   Appointment,
   AppNotification,
   ScreeningAnswer,
+  ScreeningDraft,
   ScreeningResult,
 } from '../../types/domain';
 import { mockGuestUser, mockUser } from '../../data/mockUser';
 import { mockAppointments, mockNotifications } from '../../data/mockAppointments';
+
+const STORAGE_KEYS = {
+  user: 'user',
+  onboardingDone: 'onboardingDone',
+  appointments: 'appointments',
+  notificationsRead: 'notificationsRead',
+  screeningDraft: 'screeningDraft',
+} as const;
 
 interface AppState {
   user: UserProfile | null;
   isOnboardingDone: boolean;
   appointments: Appointment[];
   notifications: AppNotification[];
-  screeningDraft?: {
-    hemocenterId: string;
-    answers: ScreeningAnswer[];
-    result?: ScreeningResult;
-  };
+  screeningDraft?: ScreeningDraft;
+}
+
+interface CreateAppointmentInput {
+  hemocenterId: string;
+  slotId: string;
+  date: string;
+  time: string;
+  screeningResult: ScreeningResult;
 }
 
 interface AppContextType extends AppState {
@@ -27,35 +40,48 @@ interface AppContextType extends AppState {
   loginAsGuest: () => void;
   updateProfile: (profile: Partial<UserProfile>) => void;
   completeOnboarding: () => void;
-  saveScreeningDraft: (hemocenterId: string, answers: ScreeningAnswer[], result?: ScreeningResult) => void;
+  saveScreeningDraft: (
+    hemocenterId: string,
+    answers: ScreeningAnswer[],
+    result?: ScreeningResult
+  ) => void;
   clearScreeningDraft: () => void;
-  createAppointment: (appointment: Appointment) => void;
+  createAppointment: (input: CreateAppointmentInput) => Appointment | null;
   cancelAppointment: (id: string) => void;
   markNotificationAsRead: (id: string) => void;
 }
 
 export const AppContext = createContext<AppContextType | undefined>(undefined);
 
-// Função auxiliar para carregar estado do localStorage
+const safeParse = <T,>(value: string | null, fallback: T): T => {
+  if (!value) return fallback;
+
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return fallback;
+  }
+};
+
 const loadInitialState = (): AppState => {
-  const user = localStorage.getItem('user')
-    ? JSON.parse(localStorage.getItem('user')!)
-    : null;
+  const user = safeParse<UserProfile | null>(localStorage.getItem(STORAGE_KEYS.user), null);
+  const isOnboardingDone = localStorage.getItem(STORAGE_KEYS.onboardingDone) === 'true';
+  const appointments = safeParse<Appointment[]>(
+    localStorage.getItem(STORAGE_KEYS.appointments),
+    mockAppointments
+  );
+  const notificationsRead = safeParse<string[]>(
+    localStorage.getItem(STORAGE_KEYS.notificationsRead),
+    []
+  );
+  const screeningDraft = safeParse<ScreeningDraft | undefined>(
+    localStorage.getItem(STORAGE_KEYS.screeningDraft),
+    undefined
+  );
 
-  const isOnboardingDone = localStorage.getItem('onboardingDone') === 'true';
-
-  const appointments = localStorage.getItem('appointments')
-    ? JSON.parse(localStorage.getItem('appointments')!)
-    : mockAppointments;
-
-  const notificationsRead = localStorage.getItem('notificationsRead')
-    ? JSON.parse(localStorage.getItem('notificationsRead')!)
-    : [];
-
-  // Marca notificações como lidas se estiverem na lista
-  const notifications = mockNotifications.map((n) => ({
-    ...n,
-    read: notificationsRead.includes(n.id) || n.read,
+  const notifications = mockNotifications.map((notification) => ({
+    ...notification,
+    read: notificationsRead.includes(notification.id) || notification.read,
   }));
 
   return {
@@ -63,38 +89,52 @@ const loadInitialState = (): AppState => {
     isOnboardingDone,
     appointments,
     notifications,
+    screeningDraft,
   };
+};
+
+const persistAppointments = (appointments: Appointment[]) => {
+  localStorage.setItem(STORAGE_KEYS.appointments, JSON.stringify(appointments));
 };
 
 export const AppStateProvider = ({ children }: { children: ReactNode }) => {
   const [state, setState] = useState<AppState>(loadInitialState);
 
   const loginMock = (email: string) => {
-    const newUser = { ...mockUser, email };
+    const newUser = { ...mockUser, email, isGuest: false };
     setState((prev) => ({ ...prev, user: newUser }));
-    localStorage.setItem('user', JSON.stringify(newUser));
+    localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(newUser));
   };
 
   const logout = () => {
-    setState((prev) => ({ ...prev, user: null }));
-    localStorage.removeItem('user');
+    setState((prev) => ({ ...prev, user: null, screeningDraft: undefined }));
+    localStorage.removeItem(STORAGE_KEYS.user);
+    localStorage.removeItem(STORAGE_KEYS.screeningDraft);
   };
 
   const loginAsGuest = () => {
-    setState((prev) => ({ ...prev, user: mockGuestUser }));
-    localStorage.setItem('user', JSON.stringify(mockGuestUser));
+    setState((prev) => ({ ...prev, user: mockGuestUser, screeningDraft: undefined }));
+    localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(mockGuestUser));
+    localStorage.removeItem(STORAGE_KEYS.screeningDraft);
   };
 
   const updateProfile = (profile: Partial<UserProfile>) => {
-    if (!state.user) return;
-    const updated = { ...state.user, ...profile };
-    setState((prev) => ({ ...prev, user: updated }));
-    localStorage.setItem('user', JSON.stringify(updated));
+    setState((prev) => {
+      if (!prev.user) return prev;
+
+      const updatedUser = { ...prev.user, ...profile };
+      localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(updatedUser));
+
+      return {
+        ...prev,
+        user: updatedUser,
+      };
+    });
   };
 
   const completeOnboarding = () => {
     setState((prev) => ({ ...prev, isOnboardingDone: true }));
-    localStorage.setItem('onboardingDone', 'true');
+    localStorage.setItem(STORAGE_KEYS.onboardingDone, 'true');
   };
 
   const saveScreeningDraft = (
@@ -102,54 +142,99 @@ export const AppStateProvider = ({ children }: { children: ReactNode }) => {
     answers: ScreeningAnswer[],
     result?: ScreeningResult
   ) => {
+    const draft: ScreeningDraft = {
+      hemocenterId,
+      answers,
+      result,
+      completedAt: result ? new Date().toISOString() : undefined,
+    };
+
     setState((prev) => ({
       ...prev,
-      screeningDraft: { hemocenterId, answers, result },
+      screeningDraft: draft,
     }));
+    localStorage.setItem(STORAGE_KEYS.screeningDraft, JSON.stringify(draft));
   };
 
   const clearScreeningDraft = () => {
     setState((prev) => ({ ...prev, screeningDraft: undefined }));
+    localStorage.removeItem(STORAGE_KEYS.screeningDraft);
   };
 
-  const createAppointment = (appointment: Appointment) => {
+  const createAppointment = (input: CreateAppointmentInput): Appointment | null => {
+    if (!state.user || state.user.isGuest || !input.screeningResult.eligible) {
+      return null;
+    }
+
+    const now = new Date().toISOString();
+    const appointment: Appointment = {
+      id: `apt-${Date.now()}`,
+      userId: state.user.id,
+      hemocenterId: input.hemocenterId,
+      slotId: input.slotId,
+      date: input.date,
+      time: input.time,
+      status: 'scheduled',
+      screeningResult: input.screeningResult,
+      createdAt: now,
+      updatedAt: now,
+    };
+
     setState((prev) => {
-      const updated = [...prev.appointments, appointment];
-      localStorage.setItem('appointments', JSON.stringify(updated));
+      const updatedAppointments = [...prev.appointments, appointment];
+      persistAppointments(updatedAppointments);
+
       return {
         ...prev,
-        appointments: updated,
+        appointments: updatedAppointments,
+        screeningDraft: undefined,
       };
     });
+    localStorage.removeItem(STORAGE_KEYS.screeningDraft);
+
+    return appointment;
   };
 
   const cancelAppointment = (id: string) => {
     setState((prev) => {
-      const updated = prev.appointments.filter((a) => a.id !== id);
-      localStorage.setItem('appointments', JSON.stringify(updated));
+      const updatedAppointments: Appointment[] = prev.appointments.map((appointment) =>
+        appointment.id === id
+          ? {
+              ...appointment,
+              status: 'cancelled' as const,
+              updatedAt: new Date().toISOString(),
+            }
+          : appointment
+      );
+
+      persistAppointments(updatedAppointments);
+
       return {
         ...prev,
-        appointments: updated,
+        appointments: updatedAppointments,
       };
     });
   };
 
   const markNotificationAsRead = (id: string) => {
     setState((prev) => {
-      const updated = prev.notifications.map((n) =>
-        n.id === id ? { ...n, read: true } : n
+      const updatedNotifications = prev.notifications.map((notification) =>
+        notification.id === id ? { ...notification, read: true } : notification
       );
 
-      // Persiste o ID da notificação lida
-      const notificationsRead = JSON.parse(localStorage.getItem('notificationsRead') || '[]');
+      const notificationsRead = safeParse<string[]>(
+        localStorage.getItem(STORAGE_KEYS.notificationsRead),
+        []
+      );
+
       if (!notificationsRead.includes(id)) {
         notificationsRead.push(id);
-        localStorage.setItem('notificationsRead', JSON.stringify(notificationsRead));
+        localStorage.setItem(STORAGE_KEYS.notificationsRead, JSON.stringify(notificationsRead));
       }
 
       return {
         ...prev,
-        notifications: updated,
+        notifications: updatedNotifications,
       };
     });
   };
@@ -170,5 +255,3 @@ export const AppStateProvider = ({ children }: { children: ReactNode }) => {
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
-
-

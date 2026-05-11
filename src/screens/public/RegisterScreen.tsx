@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { AppLogo } from '../../components/ui/AppLogo';
 import { Input } from '../../components/ui/Input';
@@ -11,6 +11,7 @@ const bloodTypes: BloodType[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-
 
 export const RegisterScreen: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { loginMock, updateProfile } = useAppState();
   const [formData, setFormData] = useState({
     name: '',
@@ -22,6 +23,7 @@ export const RegisterScreen: React.FC = () => {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+  const redirectTo = searchParams.get('redirectTo') || '/home';
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -67,7 +69,7 @@ export const RegisterScreen: React.FC = () => {
         bloodType: (formData.bloodType as BloodType) || undefined,
       });
 
-      navigate('/home');
+      navigate(redirectTo);
       setLoading(false);
     }, 500);
   };
@@ -181,7 +183,13 @@ export const RegisterScreen: React.FC = () => {
         <Button
           variant="ghost"
           size="md"
-          onClick={() => navigate('/login')}
+          onClick={() =>
+            navigate(
+              redirectTo !== '/home'
+                ? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
+                : '/login'
+            )
+          }
           fullWidth
           disabled={loading}
         >

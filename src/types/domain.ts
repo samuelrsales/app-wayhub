@@ -39,24 +39,31 @@ export interface ScreeningAnswer {
 export interface ScreeningResult {
   eligible: boolean;
   reason?: string;
+  guidance?: string;
   retryAfterDays?: number;
 }
 
 export interface ScreeningQuestion {
   id: string;
   text: string;
+  helperText: string;
   blockingWhen: boolean;
   reason: string;
+  guidance: string;
+  retryAfterDays: number;
 }
 
 export interface Appointment {
   id: string;
   userId: string;
   hemocenterId: string;
+  slotId: string;
   date: string;
   time: string;
   status: 'scheduled' | 'completed' | 'cancelled';
   screeningResult: ScreeningResult;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AppNotification {
@@ -66,4 +73,11 @@ export interface AppNotification {
   type: 'stock' | 'appointment' | 'eligibility' | 'impact';
   read: boolean;
   createdAt: string;
+}
+
+export interface ScreeningDraft {
+  hemocenterId: string;
+  answers: ScreeningAnswer[];
+  result?: ScreeningResult;
+  completedAt?: string;
 }

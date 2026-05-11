@@ -12,6 +12,7 @@ import { AppointmentCard } from '../../components/domain/AppointmentCard';
 import { useAppState } from '../../hooks/useAppState';
 import { mockHemocenters } from '../../data/mockHemocenters';
 import { mainNavItems } from '../../data/navigation';
+import { isFutureAppointment } from '../../utils/date';
 
 export const HomeScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -31,11 +32,19 @@ export const HomeScreen: React.FC = () => {
 
   // Próximo agendamento (primeira data futura)
   const nextAppointment = useMemo(() => {
-    const now = new Date();
     return appointments
-      .filter((a) => a.status === 'scheduled' && new Date(a.date) > now)
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
-  }, [appointments]);
+      .filter(
+        (appointment) =>
+          appointment.userId === user?.id &&
+          appointment.status === 'scheduled' &&
+          isFutureAppointment(appointment.date, appointment.time)
+      )
+      .sort(
+        (left, right) =>
+          new Date(`${left.date}T${left.time}:00`).getTime() -
+          new Date(`${right.date}T${right.time}:00`).getTime()
+      )[0];
+  }, [appointments, user?.id]);
 
   // Estoque crítico do tipo sanguíneo do usuário
   const userBloodTypeStocks = useMemo(() => {

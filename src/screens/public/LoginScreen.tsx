@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { AppLogo } from '../../components/ui/AppLogo';
 import { Input } from '../../components/ui/Input';
@@ -9,11 +9,13 @@ import { useAppState } from '../../hooks/useAppState';
 
 export const LoginScreen: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { loginMock, loginAsGuest } = useAppState();
   const [email, setEmail] = useState('joao@example.com');
   const [password, setPassword] = useState('senha123');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const redirectTo = searchParams.get('redirectTo') || '/home';
 
   const handleLogin = async () => {
     setError('');
@@ -27,10 +29,9 @@ export const LoginScreen: React.FC = () => {
     }
 
     setLoading(true);
-    // Simulação de delay de login
     setTimeout(() => {
       loginMock(email, password);
-      navigate('/home');
+      navigate(redirectTo);
       setLoading(false);
     }, 500);
   };
@@ -106,7 +107,13 @@ export const LoginScreen: React.FC = () => {
           <Button
             variant="outline"
             size="md"
-            onClick={() => navigate('/register')}
+            onClick={() =>
+              navigate(
+                redirectTo !== '/home'
+                  ? `/register?redirectTo=${encodeURIComponent(redirectTo)}`
+                  : '/register'
+              )
+            }
             fullWidth
             disabled={loading}
           >

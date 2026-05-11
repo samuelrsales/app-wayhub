@@ -8,6 +8,15 @@ export const formatDate = (isoDate: string): string => {
   return date.toLocaleDateString('pt-BR');
 };
 
+export const formatLongDate = (isoDate: string): string => {
+  const date = new Date(`${isoDate}T12:00:00`);
+  return date.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+  });
+};
+
 /**
  * Formata data e hora para exibição
  * @param isoDate - Data em formato ISO (2026-05-10)
@@ -58,6 +67,14 @@ export const formatRelativeDate = (isoDate: string): string => {
  */
 export const parseDate = (isoDate: string): Date => {
   return new Date(isoDate);
+};
+
+export const combineDateAndTime = (isoDate: string, time: string): Date => {
+  return new Date(`${isoDate}T${time}:00`);
+};
+
+export const isFutureAppointment = (isoDate: string, time: string): boolean => {
+  return combineDateAndTime(isoDate, time).getTime() >= Date.now();
 };
 
 /**
