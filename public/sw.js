@@ -38,41 +38,69 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Estratégia: Cache First, falling back to Network
-// Se falhar, tenta rede. Se rede falhar, tenta cache.
+// Estratégia: Network First para HTML/JS, Cache First para assets estáticos
 self.addEventListener('fetch', (event) => {
   // Ignorar não-GET requests
   if (event.request.method !== 'GET') {
     return;
   }
 
+  // Ignorar requisições de chrome-extension ou dados locais não-HTTP
+  if (!event.request.url.startsWith('http://') && !event.request.url.startsWith('https://')) {
+    return;
+  }
+
+  const url = new URL(event.request.url);
+
+  // Para HTML e JS, prefere rede (network-first)
+  if (url.pathname.includes('.html') || url.pathname.includes('.js')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (!response || response.status !== 200) {
+            return response;
+          }
+          const responseToCache = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            try {
+              cache.put(event.request, responseToCache);
+            } catch (e) {
+              console.warn('[SW] Erro ao fazer cache:', e);
+            }
+          });
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Para outros assets, prefere cache
   event.respondWith(
     caches.match(event.request).then((response) => {
       if (response) {
-        // Retorna do cache
         return response;
       }
 
       return fetch(event.request)
         .then((response) => {
-          // Valida a resposta
-          if (!response || response.status !== 200 || response.type !== 'basic') {
+          if (!response || response.status !== 200) {
             return response;
           }
 
-          // Clona e faz cache
           const responseToCache = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
+            try {
+              cache.put(event.request, responseToCache);
+            } catch (e) {
+              console.warn('[SW] Erro ao fazer cache:', e);
+            }
           });
 
           return response;
         })
-        .catch(() => {
-          // Se fetch falhar, tenta cache novamente
-          return caches.match(event.request);
-        });
-    })
+        .catch(() => caches.match(event.request))
+    );
   );
 });
 

@@ -24,6 +24,7 @@ import {
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    errorElement: <NotFoundScreen />,
     children: [
       // Root redirect - handles auth and onboarding logic
       { path: '/', element: <RootRedirect /> },

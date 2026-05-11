@@ -9,8 +9,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>
 );
 
-// Registrar Service Worker
-if ('serviceWorker' in navigator) {
+// Registrar Service Worker apenas em produção
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('/sw.js')
@@ -20,6 +20,11 @@ if ('serviceWorker' in navigator) {
       .catch((error) => {
         console.warn('⚠️ Erro ao registrar Service Worker:', error);
       });
+  });
+} else if (!import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // Limpar SWs antigos em desenvolvimento
+  navigator.serviceWorker.getRegistrations().then((registrations) => {
+    registrations.forEach((reg) => reg.unregister());
   });
 }
 
