@@ -2,6 +2,7 @@ import React from 'react';
 import { BottomNav } from '../../components/ui/BottomNav';
 import { TopBar } from '../../components/ui/TopBar';
 import { useNavigate } from 'react-router-dom';
+import { mainNavItems } from '../../data/navigation';
 
 export interface MainLayoutProps {
   title: string;
@@ -20,13 +21,6 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  const navItems = [
-    { label: 'Início', path: '/home', icon: '🏠' },
-    { label: 'Buscar', path: '/search', icon: '🔍' },
-    { label: 'Agenda', path: '/history', icon: '📅' },
-    { label: 'Perfil', path: '/profile', icon: '👤' },
-  ];
-
   return (
     <div className="min-h-screen bg-background pb-24 flex flex-col">
       <TopBar
@@ -39,7 +33,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         {children}
       </div>
 
-      <BottomNav items={navItems} />
+      <BottomNav items={mainNavItems} />
     </div>
   );
 };

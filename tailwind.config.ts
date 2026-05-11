@@ -33,7 +33,7 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Poppins', 'sans-serif']
+        sans: ['Inter', 'sans-serif']
       },
       borderRadius: {
         card: '16px',

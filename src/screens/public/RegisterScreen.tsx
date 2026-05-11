@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
+import { AppLogo } from '../../components/ui/AppLogo';
 import { Input } from '../../components/ui/Input';
 import { TopBar } from '../../components/ui/TopBar';
 import { useAppState } from '../../hooks/useAppState';
@@ -80,8 +81,8 @@ export const RegisterScreen: React.FC = () => {
 
       <div className="flex-1 px-6 py-6">
         {/* Title */}
-        <div className="mb-8">
-          <h2 className="h2 font-bold text-primary mb-2">Bem-vindo ao Doe+</h2>
+        <div className="mb-8 text-center">
+          <AppLogo className="mx-auto w-[240px] max-w-full" />
           <p className="text-text-secondary">Preencha seus dados para começar a salvar vidas</p>
         </div>
 

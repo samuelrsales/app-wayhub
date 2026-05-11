@@ -26,8 +26,8 @@ export const stockStats = {
  * Cores e labels para status de estoque
  */
 export const stockStatusConfig = {
-  critical: { label: 'Crítico', color: '#FF4D4F', emoji: '🚨' },
-  low: { label: 'Baixo', color: '#FAAD14', emoji: '⚠️' },
-  stable: { label: 'Estável', color: '#52C41A', emoji: '✅' },
-  full: { label: 'Completo', color: '#1890FF', emoji: '✨' },
+  critical: { label: 'Crítico', color: '#FF4D4F' },
+  low: { label: 'Baixo', color: '#FAAD14' },
+  stable: { label: 'Estável', color: '#52C41A' },
+  full: { label: 'Completo', color: '#1890FF' },
 };

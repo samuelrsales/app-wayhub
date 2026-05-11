@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from './MainLayout';
+import { Building2, CalendarDays, Flame, MapPin, X } from 'lucide-react';
 import { Input } from '../../components/ui/Input';
 import { FilterChips } from '../../components/ui/FilterChips';
 import { HemocenterCard } from '../../components/domain/HemocenterCard';
@@ -10,9 +11,33 @@ import type { Hemocenter } from '../../types/domain';
 
 // Chips de filtro disponíveis
 const FILTER_CHIPS = [
-  { id: 'urgent', label: '🚨 Urgente' },
-  { id: 'has-slots', label: '📅 Com horários' },
-  { id: 'nearby', label: '📍 Próximo (< 10km)' },
+  {
+    id: 'urgent',
+    label: (
+      <span className="inline-flex items-center gap-1.5">
+        <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+        Urgente
+      </span>
+    ),
+  },
+  {
+    id: 'has-slots',
+    label: (
+      <span className="inline-flex items-center gap-1.5">
+        <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+        Com horários
+      </span>
+    ),
+  },
+  {
+    id: 'nearby',
+    label: (
+      <span className="inline-flex items-center gap-1.5">
+        <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+        Próximo (&lt; 10km)
+      </span>
+    ),
+  },
   { id: 'city-contagem', label: 'Contagem' },
   { id: 'city-bh', label: 'Belo Horizonte' },
   { id: 'city-udi', label: 'Uberlândia' },
@@ -142,7 +167,10 @@ export const SearchScreen: React.FC = () => {
               className="text-sm text-primary font-semibold active:opacity-70 transition-opacity"
               aria-label="Limpar todos os filtros"
             >
-              Limpar filtros ×
+              <span className="inline-flex items-center gap-1">
+                Limpar filtros
+                <X className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+              </span>
             </button>
           )}
         </div>
@@ -175,7 +203,7 @@ export const SearchScreen: React.FC = () => {
           </div>
         ) : (
           <EmptyState
-            icon="🏥"
+            icon={<Building2 className="h-12 w-12" strokeWidth={2} aria-hidden="true" />}
             title="Nenhum hemocentro encontrado"
             description={
               hasActiveFilters

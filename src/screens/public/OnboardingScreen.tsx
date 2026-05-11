@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BarChart3, CalendarCheck2, Droplets } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { useAppState } from '../../hooks/useAppState';
@@ -6,24 +7,24 @@ import { useAppState } from '../../hooks/useAppState';
 interface OnboardingSlide {
   title: string;
   description: string;
-  icon: string;
+  icon: React.ReactNode;
 }
 
 const slides: OnboardingSlide[] = [
   {
     title: 'Doe sangue, salve vidas',
     description: 'Sua doação pode salvar até 4 vidas. Vamos começar?',
-    icon: '🩸',
+    icon: <Droplets className="h-11 w-11" strokeWidth={2.15} aria-hidden="true" />,
   },
   {
     title: 'Veja onde seu tipo é necessário',
     description: 'Acompanhe em tempo real a necessidade de seu tipo sanguíneo nos hemocentros próximos.',
-    icon: '📊',
+    icon: <BarChart3 className="h-11 w-11" strokeWidth={2.15} aria-hidden="true" />,
   },
   {
     title: 'Agende em poucos passos',
     description: 'Encontre um hemocentro, realize uma pré-triagem rápida e agende sua doação.',
-    icon: '📅',
+    icon: <CalendarCheck2 className="h-11 w-11" strokeWidth={2.15} aria-hidden="true" />,
   },
 ];
 
@@ -49,7 +50,7 @@ export const OnboardingScreen: React.FC = () => {
   const slide = slides[currentSlide];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 py-12">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 py-10">
       {/* Skip button */}
       <button
         onClick={handleSkip}
@@ -59,11 +60,13 @@ export const OnboardingScreen: React.FC = () => {
       </button>
 
       {/* Content */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-8 text-center mb-12">
-        <div className="text-7xl">{slide.icon}</div>
+      <div className="flex-1 flex flex-col items-center justify-center gap-6 text-center mb-10">
+        <div className="h-24 w-24 rounded-[28px] bg-primary-soft text-primary flex items-center justify-center shadow-soft">
+          {slide.icon}
+        </div>
         <div>
-          <h1 className="display text-4xl font-bold text-primary mb-4">{slide.title}</h1>
-          <p className="text-text-secondary text-lg leading-relaxed">{slide.description}</p>
+          <h1 className="display text-[28px] font-bold text-primary mb-3">{slide.title}</h1>
+          <p className="text-text-secondary text-base leading-7 max-w-sm">{slide.description}</p>
         </div>
       </div>
 

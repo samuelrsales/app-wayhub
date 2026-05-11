@@ -33,10 +33,10 @@ export const checkEligibility = (
  */
 export const formatScreeningResult = (result: ScreeningResult): string => {
   if (result.eligible) {
-    return '✅ Você está apto para doar!';
+    return 'Você está apto para doar!';
   }
   
-  let message = `❌ Infelizmente você não está apto para doar.\n\nMotivo: ${result.reason}`;
+  let message = `Infelizmente você não está apto para doar.\n\nMotivo: ${result.reason}`;
   
   if (result.retryAfterDays) {
     const retryDate = new Date();

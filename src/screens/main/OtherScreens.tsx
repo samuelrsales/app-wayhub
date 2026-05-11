@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { AlertCircle, BadgeCheck, Clock3, Droplets, MapPin, Phone, Search, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -11,13 +12,7 @@ import { useAppState } from '../../hooks/useAppState';
 import { mockHemocenters } from '../../data/mockHemocenters';
 import { mockStocks, stockStatusConfig } from '../../data/mockStocks';
 import type { BloodType, StockStatus } from '../../types/domain';
-
-const NAV_ITEMS = [
-  { label: 'Início', path: '/home', icon: '🏠' },
-  { label: 'Buscar', path: '/search', icon: '🔍' },
-  { label: 'Agenda', path: '/history', icon: '📅' },
-  { label: 'Perfil', path: '/profile', icon: '👤' },
-];
+import { mainNavItems } from '../../data/navigation';
 
 const BLOOD_TYPES: BloodType[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -54,8 +49,16 @@ export const StocksScreen: React.FC = () => {
           {(Object.entries(stockStatusConfig) as [StockStatus, typeof stockStatusConfig[StockStatus]][]).map(
             ([statusKey, cfg]) => (
               <div key={statusKey} className="flex items-center gap-2">
-                <span className="text-base" role="img" aria-hidden="true">
-                  {cfg.emoji}
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ backgroundColor: cfg.color }} aria-hidden="true">
+                  {statusKey === 'critical' ? (
+                    <TriangleAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : statusKey === 'low' ? (
+                    <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : statusKey === 'stable' ? (
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
                 </span>
                 <span
                   className="w-3 h-3 rounded-full flex-shrink-0"
@@ -90,7 +93,7 @@ export const StocksScreen: React.FC = () => {
         {user?.bloodType && (
           <Card variant="highlight">
             <div className="flex gap-3 items-start">
-              <span className="text-xl" aria-hidden="true">🩸</span>
+              <Droplets className="h-5 w-5 shrink-0 text-primary mt-0.5" aria-hidden="true" />
               <div>
                 <p className="font-bold text-text-default">
                   Seu tipo: {user.bloodType}
@@ -143,7 +146,7 @@ export const StocksScreen: React.FC = () => {
         )}
       </div>
 
-      <BottomNav items={NAV_ITEMS} />
+      <BottomNav items={mainNavItems} />
     </div>
   );
 };
@@ -197,7 +200,7 @@ export const HemocenterDetailScreen: React.FC = () => {
       <div className="min-h-screen bg-background flex flex-col">
         <TopBar title="Detalhes" onBack={() => navigate(-1)} />
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
-          <span className="text-5xl mb-4" aria-hidden="true">😕</span>
+          <Search className="h-12 w-12 mb-4 text-primary" strokeWidth={2} aria-hidden="true" />
           <h2 className="text-xl font-bold text-text-default mb-2">
             Hemocentro não encontrado
           </h2>
@@ -241,7 +244,7 @@ export const HemocenterDetailScreen: React.FC = () => {
         <Card variant="default">
           <div className="space-y-3">
             <div className="flex gap-3 items-start">
-              <span className="text-base w-5 text-center flex-shrink-0" aria-hidden="true">📍</span>
+              <MapPin className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <p className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-0.5">
                   Endereço
@@ -251,7 +254,7 @@ export const HemocenterDetailScreen: React.FC = () => {
               </div>
             </div>
             <div className="flex gap-3 items-start">
-              <span className="text-base w-5 text-center flex-shrink-0" aria-hidden="true">🕐</span>
+              <Clock3 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <p className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-0.5">
                   Horário
@@ -260,7 +263,7 @@ export const HemocenterDetailScreen: React.FC = () => {
               </div>
             </div>
             <div className="flex gap-3 items-start">
-              <span className="text-base w-5 text-center flex-shrink-0" aria-hidden="true">📞</span>
+              <Phone className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <p className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-0.5">
                   Telefone
@@ -278,7 +281,7 @@ export const HemocenterDetailScreen: React.FC = () => {
           </h2>
           {criticalTypes.length > 0 && (
             <div className="flex items-center gap-2 mb-3 p-3 bg-primary-soft rounded-lg">
-              <span className="text-base" aria-hidden="true">🚨</span>
+              <TriangleAlert className="h-4 w-4 text-error flex-shrink-0" aria-hidden="true" />
               <p className="text-sm text-error font-semibold">
                 {criticalTypes.join(', ')} em estado crítico
               </p>
@@ -334,7 +337,7 @@ export const HemocenterDetailScreen: React.FC = () => {
               'Trazer documento com foto',
             ].map((item) => (
               <li key={item} className="flex gap-2 items-start text-sm text-text-secondary">
-                <span className="text-success text-xs mt-0.5 flex-shrink-0">✓</span>
+                <ShieldCheck className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-success" aria-hidden="true" />
                 {item}
               </li>
             ))}
@@ -354,8 +357,8 @@ export const HemocenterDetailScreen: React.FC = () => {
           {availableSlotsCount === 0
             ? 'Sem horários disponíveis'
             : user?.isGuest
-            ? '🔒 Fazer login para iniciar pré-triagem'
-            : '🩸 Iniciar pré-triagem'}
+            ? 'Fazer login para iniciar pré-triagem'
+            : 'Iniciar pré-triagem'}
         </Button>
         {user?.isGuest && availableSlotsCount > 0 && (
           <p className="text-xs text-text-muted text-center mt-2">
@@ -429,7 +432,7 @@ export const NotificationsScreen: React.FC = () => {
           <p className="text-text-secondary">Esta tela será implementada em breve</p>
         </Card>
       </div>
-      <BottomNav items={NAV_ITEMS} />
+      <BottomNav items={mainNavItems} />
     </div>
   );
 };
@@ -446,7 +449,7 @@ export const SettingsScreen: React.FC = () => {
           <p className="text-text-secondary">Esta tela será implementada em breve</p>
         </Card>
       </div>
-      <BottomNav items={NAV_ITEMS} />
+      <BottomNav items={mainNavItems} />
     </div>
   );
 };

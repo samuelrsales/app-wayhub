@@ -2,7 +2,7 @@ import React from 'react';
 
 export interface FilterChip {
   id: string;
-  label: string;
+  label: React.ReactNode;
 }
 
 export interface FilterChipsProps {
@@ -32,7 +32,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
             key={chip.id}
             onClick={() => onToggle(chip.id)}
             aria-pressed={isSelected}
-            className={`flex-shrink-0 px-4 py-2 rounded-button text-sm font-semibold transition-all duration-150 border min-h-[40px] ${
+            className={`flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-button text-sm font-semibold transition-all duration-150 border min-h-[40px] ${
               isSelected
                 ? 'bg-primary text-white border-primary'
                 : 'bg-surface text-text-secondary border-border active:bg-primary-soft'

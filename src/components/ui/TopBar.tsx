@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronLeft } from 'lucide-react';
 
 export interface TopBarProps {
   title?: string;
@@ -24,10 +25,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           {showBackButton && onBack && (
             <button
               onClick={onBack}
-              className="p-2 hover:bg-background rounded-lg transition-colors"
+              className="p-2 hover:bg-background rounded-full transition-colors"
               aria-label="Voltar"
             >
-              ← 
+              <ChevronLeft size={22} strokeWidth={2.4} aria-hidden="true" />
             </button>
           )}
           {title && <h1 className="h3 font-bold text-text-default">{title}</h1>}
@@ -36,7 +37,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {rightAction && (
           <button
             onClick={rightAction.onClick}
-            className="p-2 hover:bg-background rounded-lg transition-colors"
+            className="p-2 hover:bg-background rounded-full transition-colors"
             aria-label={rightAction.label}
           >
             {rightAction.icon || rightAction.label}

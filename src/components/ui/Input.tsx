@@ -1,4 +1,5 @@
 import React from 'react';
+import { TriangleAlert } from 'lucide-react';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -48,7 +49,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         />
         {isError && error && (
           <p className="text-xs text-error mt-1 flex items-center gap-1">
-            <span>⚠</span>
+            <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {error}
           </p>
         )}

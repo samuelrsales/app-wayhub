@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
   --color-primary: #ff4d4f;
@@ -13,7 +13,7 @@
   --color-info: #1890ff;
   --color-error: #ff4d4f;
 
-  --color-background: #f8f8f8;
+  --color-background: #ffffff;
   --color-surface: #ffffff;
 
   --color-text-strong: #000000;
@@ -38,14 +38,14 @@
   --radius-card: 16px;
   --radius-button: 30px;
 
-  --font-display: 700 36px / 1.2 'Poppins', sans-serif;
-  --font-h1: 700 28px / 1.3 'Poppins', sans-serif;
-  --font-h2: 700 24px / 1.3 'Poppins', sans-serif;
-  --font-h3: 600 20px / 1.3 'Poppins', sans-serif;
-  --font-body: 400 16px / 1.5 'Poppins', sans-serif;
-  --font-body-sm: 400 14px / 1.5 'Poppins', sans-serif;
-  --font-caption: 400 12px / 1.4 'Poppins', sans-serif;
-  --font-button: 700 16px / 1.2 'Poppins', sans-serif;
+  --font-display: 800 32px / 1.15 'Inter', sans-serif;
+  --font-h1: 800 26px / 1.2 'Inter', sans-serif;
+  --font-h2: 700 22px / 1.25 'Inter', sans-serif;
+  --font-h3: 700 18px / 1.3 'Inter', sans-serif;
+  --font-body: 400 15px / 1.5 'Inter', sans-serif;
+  --font-body-sm: 400 13px / 1.45 'Inter', sans-serif;
+  --font-caption: 400 12px / 1.4 'Inter', sans-serif;
+  --font-button: 700 15px / 1.2 'Inter', sans-serif;
 }
 
 * {

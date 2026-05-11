@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -88,7 +89,7 @@ export const ForgotPasswordScreen: React.FC = () => {
       <div className="flex-1 px-6 py-8 flex flex-col justify-center">
         {error && (
           <div className="bg-error/10 border border-error rounded-lg p-3 mb-6 flex gap-2">
-            <span>⚠</span>
+            <TriangleAlert className="h-4 w-4 shrink-0 text-error mt-0.5" aria-hidden="true" />
             <p className="text-sm text-error">{error}</p>
           </div>
         )}

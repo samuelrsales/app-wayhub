@@ -1,8 +1,9 @@
 import React from 'react';
+import { Search } from 'lucide-react';
 import { Button } from '../ui/Button';
 
 export interface EmptyStateProps {
-  icon?: string;
+  icon?: React.ReactNode;
   title: string;
   description?: string;
   actionLabel?: string;
@@ -10,7 +11,7 @@ export interface EmptyStateProps {
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
-  icon = '🔍',
+  icon = <Search className="h-12 w-12" strokeWidth={2} aria-hidden="true" />,
   title,
   description,
   actionLabel,
@@ -18,7 +19,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-      <span className="text-5xl mb-4" role="img" aria-hidden="true">
+      <span className="mb-4 text-primary" role="img" aria-hidden="true">
         {icon}
       </span>
       <h3 className="text-lg font-bold text-text-default mb-2">{title}</h3>

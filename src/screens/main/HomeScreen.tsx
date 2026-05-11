@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Bell, ChevronRight, Droplets, Search, TriangleAlert } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
@@ -10,6 +11,7 @@ import { HemocenterCard } from '../../components/domain/HemocenterCard';
 import { AppointmentCard } from '../../components/domain/AppointmentCard';
 import { useAppState } from '../../hooks/useAppState';
 import { mockHemocenters } from '../../data/mockHemocenters';
+import { mainNavItems } from '../../data/navigation';
 
 export const HomeScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -53,13 +55,6 @@ export const HomeScreen: React.FC = () => {
     };
   }, [user?.bloodType, nearbyHemocenters]);
 
-  const navItems = [
-    { label: 'Início', path: '/home', icon: '🏠' },
-    { label: 'Buscar', path: '/search', icon: '🔍' },
-    { label: 'Agenda', path: '/history', icon: '📅' },
-    { label: 'Perfil', path: '/profile', icon: '👤' },
-  ];
-
   const getHemocenterName = (hemocenterId: string) => {
     return mockHemocenters.find((h) => h.id === hemocenterId)?.name || 'Hemocentro';
   };
@@ -76,7 +71,7 @@ export const HomeScreen: React.FC = () => {
                 label: 'Notificações',
                 icon: (
                   <div className="relative">
-                    <span className="text-2xl">🔔</span>
+                    <Bell className="h-6 w-6" strokeWidth={2.25} aria-hidden="true" />
                     <span className="absolute -top-1 -right-1 bg-error text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                       {unreadNotifications.length}
                     </span>
@@ -86,7 +81,7 @@ export const HomeScreen: React.FC = () => {
               }
             : {
                 label: 'Notificações',
-                icon: '🔔',
+                icon: <Bell className="h-6 w-6" strokeWidth={2.25} aria-hidden="true" />,
                 onClick: () => navigate('/notifications'),
               }
         }
@@ -116,7 +111,7 @@ export const HomeScreen: React.FC = () => {
         {userBloodTypeStocks && (
           <Card variant="highlight">
             <div className="flex gap-3 items-start">
-              <span className="text-2xl">⚠</span>
+              <TriangleAlert className="h-6 w-6 shrink-0 text-error mt-0.5" aria-hidden="true" />
               <div className="flex-1">
                 <h3 className="h3 font-bold text-error mb-1">
                   Seu tipo {userBloodTypeStocks.bloodType} está crítico!
@@ -139,7 +134,14 @@ export const HomeScreen: React.FC = () => {
           onClick={() => navigate('/search')}
           fullWidth
         >
-          {user?.isGuest ? '🔍 Buscar hemocentros' : '📅 Agendar doação'}
+          <span className="inline-flex items-center justify-center gap-2">
+            {user?.isGuest ? (
+              <Search className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
+            ) : (
+              <Droplets className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />
+            )}
+            {user?.isGuest ? 'Buscar hemocentros' : 'Agendar doação'}
+          </span>
         </Button>
 
         {/* Next Appointment - only for logged in users */}
@@ -162,7 +164,10 @@ export const HomeScreen: React.FC = () => {
               onClick={() => navigate('/search')}
               className="text-primary text-sm font-semibold hover:text-primary-dark transition-colors"
             >
-              Ver todos →
+              <span className="inline-flex items-center gap-1">
+                Ver todos
+                <ChevronRight className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+              </span>
             </button>
           </div>
           <div className="space-y-3">
@@ -220,7 +225,7 @@ export const HomeScreen: React.FC = () => {
       </div>
 
       {/* Bottom Nav */}
-      <BottomNav items={navItems} />
+      <BottomNav items={mainNavItems} />
     </div>
   );
 };
