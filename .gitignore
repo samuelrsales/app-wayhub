@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+_version.json
+public/_version.json
 
 # TypeScript build artifacts
 *.tsbuildinfo

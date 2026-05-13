@@ -1,7 +1,34 @@
 // Service Worker para Doe+ PWA
-// Implementação simples para cache e offline
+// Implementação com versionamento automático para cache-busting
 
-const CACHE_NAME = 'doe-plus-v1';
+let CACHE_NAME = 'doe-plus-v1';
+
+// Busca a versão dinamicamente no boot
+const getVersionFromServer = async () => {
+  try {
+    const res = await fetch('/_version.json', { 
+      cache: 'no-store',
+      method: 'GET'
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data.version || 'v1';
+    }
+  } catch (error) {
+    console.warn('[SW] Erro ao buscar versão:', error);
+  }
+  return 'v1';
+};
+
+// Atualiza o nome do cache com a versão
+const initVersion = async () => {
+  const version = await getVersionFromServer();
+  CACHE_NAME = `doe-plus-${version}`;
+  console.log('[SW] Cache version:', CACHE_NAME);
+};
+
+initVersion();
+
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -11,12 +38,20 @@ const ASSETS_TO_CACHE = [
 // Instalar o Service Worker
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Cache aberto');
-      return cache.addAll(ASSETS_TO_CACHE).catch((error) => {
+    (async () => {
+      // Aguarda a versão ser inicializada
+      const version = await getVersionFromServer();
+      const cacheName = `doe-plus-${version}`;
+
+      const cache = await caches.open(cacheName);
+      console.log('[SW] Cache aberto:', cacheName);
+
+      try {
+        await cache.addAll(ASSETS_TO_CACHE);
+      } catch (error) {
         console.warn('[SW] Alguns assets não puderam ser cacheados:', error);
-      });
-    })
+      }
+    })()
   );
   self.skipWaiting();
 });
@@ -24,16 +59,24 @@ self.addEventListener('install', (event) => {
 // Ativar o Service Worker
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
+    (async () => {
+      // Busca a versão atual
+      const version = await getVersionFromServer();
+      const currentCacheName = `doe-plus-${version}`;
+
+      // Lista todos os caches
+      const cacheNames = await caches.keys();
+
+      // Deleta caches antigos (que não correspondem à versão atual)
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            console.log('[SW] Cache antigo removido:', cacheName);
+          if (cacheName !== currentCacheName && cacheName.startsWith('doe-plus-')) {
+            console.log('[SW] Deletando cache antigo:', cacheName);
             return caches.delete(cacheName);
           }
         })
       );
-    })
+    })()
   );
   self.clients.claim();
 });
@@ -52,10 +95,20 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
+  // Para arquivo de versão, sempre busca da rede
+  if (url.pathname === '/_version.json') {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' })
+        .then((response) => response || caches.match(event.request))
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   // Para HTML e JS, prefere rede (network-first)
   if (url.pathname.includes('.html') || url.pathname.includes('.js')) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then((response) => {
           if (!response || response.status !== 200) {
             return response;
@@ -75,14 +128,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Para outros assets, prefere cache
+  // Para outros assets (CSS, imagens, fontes, JSON), prefere cache
   event.respondWith(
     caches.match(event.request).then((response) => {
       if (response) {
         return response;
       }
 
-      return fetch(event.request)
+      return fetch(event.request, { cache: 'default' })
         .then((response) => {
           if (!response || response.status !== 200) {
             return response;
