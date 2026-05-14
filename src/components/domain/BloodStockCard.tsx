@@ -38,7 +38,7 @@ export const BloodStockCard: React.FC<BloodStockCardProps> = ({
       className={isUserType ? 'ring-2 ring-primary' : ''}
     >
       {isUserType && (
-        <p className="text-xs text-primary font-semibold mb-1">Meu tipo ♥</p>
+        <p className="text-xs text-primary font-semibold mb-1">Seu tipo ♥</p>
       )}
       <div className="flex items-center justify-between mb-3">
         <span className="text-xl font-bold text-text-default">{bloodType}</span>

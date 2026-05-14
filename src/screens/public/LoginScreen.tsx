@@ -4,7 +4,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { AppLogo } from '../../components/ui/AppLogo';
 import { Input } from '../../components/ui/Input';
-import { TopBar } from '../../components/ui/TopBar';
 import { useAppState } from '../../hooks/useAppState';
 
 export const LoginScreen: React.FC = () => {
@@ -43,16 +42,11 @@ export const LoginScreen: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <TopBar
-        title="Login"
-        showBackButton={false}
-      />
-
       <div className="mx-auto flex-1 flex w-full max-w-[420px] flex-col justify-center px-6 py-8">
         {/* Logo/Title */}
         <div className="text-center mb-8">
           <AppLogo className="mx-auto w-[250px] max-w-full" />
-          <p className="text-text-secondary">Faça login para continuar</p>
+          <p className="mt-4 text-text-secondary">Faça login para continuar</p>
         </div>
 
         {/* Error Message */}

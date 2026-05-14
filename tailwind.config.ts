@@ -21,9 +21,9 @@ export default {
         warning: '#FAAD14',
         info: '#1890FF',
         error: '#FF4D4F',
-        background: '#FFFFFF',
-        surface: '#FFFFFF',
-        border: '#E5E4E3',
+        background: 'var(--color-background)',
+        surface: 'var(--color-surface)',
+        border: 'var(--color-border)',
         text: {
           strong: '#000000',
           default: '#1A1919',

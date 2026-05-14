@@ -3,6 +3,7 @@ import { Clock3, MapPin, Phone } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import type { Hemocenter } from '../../types/domain';
+import { formatDistance } from '../../utils/distance';
 
 export interface HemocenterCardProps {
   hemocenter: Hemocenter;
@@ -24,7 +25,9 @@ export const HemocenterCard: React.FC<HemocenterCardProps> = ({
       <div className="flex justify-between items-start mb-2">
         <div className="flex-1">
           <h3 className="h3 font-bold text-text-default">{hemocenter.name}</h3>
-          <p className="text-sm text-text-secondary">{hemocenter.city}</p>
+          <p className="text-sm text-text-secondary">
+            {hemocenter.city} • {formatDistance(hemocenter.distanceKm)} de você
+          </p>
         </div>
         {hemocenter.distanceKm < 5 && (
           <Badge variant="info" size="sm">

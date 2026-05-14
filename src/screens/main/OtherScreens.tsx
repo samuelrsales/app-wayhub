@@ -39,6 +39,7 @@ import { screeningQuestions } from '../../data/screeningQuestions';
 import { mainNavItems } from '../../data/navigation';
 import type { BloodType, ScreeningAnswer, StockStatus } from '../../types/domain';
 import { formatDateTime } from '../../utils/date';
+import { formatDistance } from '../../utils/distance';
 import { checkEligibility } from '../../utils/eligibility';
 
 const BLOOD_TYPES: BloodType[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -259,9 +260,7 @@ export const HemocenterDetailScreen: React.FC = () => {
           </div>
           <p className="text-sm text-text-secondary">{hemocenter.city}</p>
           <p className="mt-1 text-sm font-semibold text-primary">
-            {hemocenter.distanceKm < 1
-              ? `${(hemocenter.distanceKm * 1000).toFixed(0)} m de distância`
-              : `${hemocenter.distanceKm} km de distância`}
+            {formatDistance(hemocenter.distanceKm)} de distância
           </p>
         </div>
 
@@ -318,6 +317,23 @@ export const HemocenterDetailScreen: React.FC = () => {
             </button>
           </div>
         )}
+
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-text-default">Termômetro de estoque</h2>
+            <span className="text-sm text-text-muted">8 tipos sanguíneos</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {BLOOD_TYPES.map((bloodType) => (
+              <BloodStockCard
+                key={bloodType}
+                bloodType={bloodType}
+                status={hemocenter.stock[bloodType]}
+                isUserType={user?.bloodType === bloodType}
+              />
+            ))}
+          </div>
+        </div>
 
         <div>
           <div className="mb-3 flex items-center justify-between">
