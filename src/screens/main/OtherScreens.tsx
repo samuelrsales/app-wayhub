@@ -516,6 +516,11 @@ export const ScheduleScreen: React.FC = () => {
   const navigate = useNavigate();
   const { hemocenterId } = useParams<{ hemocenterId: string }>();
   const { user, screeningDraft, createAppointment } = useAppState();
+  
+  // Hooks devem estar no início para manter ordem consistente
+  const [selectedDate, setSelectedDate] = useState<string>();
+  const [selectedSlotId, setSelectedSlotId] = useState<string>();
+  
   const hemocenter = useMemo(
     () => mockHemocenters.find((item) => item.id === hemocenterId),
     [hemocenterId]
@@ -550,8 +555,6 @@ export const ScheduleScreen: React.FC = () => {
     return <Navigate to={`/hemocenter/${hemocenterId}`} replace />;
   }
 
-  const [selectedDate, setSelectedDate] = useState(fallbackSlot?.date);
-  const [selectedSlotId, setSelectedSlotId] = useState<string>();
   const selectedSlot = availableSlots.find((slot) => slot.id === selectedSlotId);
   const summaryDate = selectedSlot?.date || selectedDate || fallbackSlot?.date || '';
   const summaryTime = selectedSlot?.time || 'Selecione um horário';

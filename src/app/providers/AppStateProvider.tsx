@@ -56,6 +56,7 @@ interface AppContextType extends AppState {
   updatePreferences: (preferences: Partial<AppPreferences>) => void;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const safeParse = <T,>(value: string | null, fallback: T): T => {

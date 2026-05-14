@@ -16,7 +16,7 @@ export const HemocenterCard: React.FC<HemocenterCardProps> = ({
   showStock = true,
 }) => {
   const criticalStocks = Object.entries(hemocenter.stock).filter(
-    ([_, status]) => status === 'critical'
+    ([, status]) => status === 'critical'
   );
 
   return (

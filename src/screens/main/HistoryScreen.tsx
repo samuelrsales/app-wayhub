@@ -12,21 +12,25 @@ export const HistoryScreen: React.FC = () => {
   const navigate = useNavigate();
   const { user, appointments, cancelAppointment } = useAppState();
 
-  if (!user || user.isGuest) {
-    return <Navigate to="/login?redirectTo=%2Fhistory" replace />;
-  }
-
   const userAppointments = useMemo(
-    () =>
-      appointments
+    () => {
+      if (!user || user.isGuest) {
+        return [];
+      }
+      return appointments
         .filter((appointment) => appointment.userId === user.id)
         .sort((left, right) => {
           const leftDate = new Date(`${left.date}T${left.time}:00`).getTime();
           const rightDate = new Date(`${right.date}T${right.time}:00`).getTime();
           return rightDate - leftDate;
-        }),
-    [appointments, user.id]
+        });
+    },
+    [appointments, user]
   );
+
+  if (!user || user.isGuest) {
+    return <Navigate to="/login?redirectTo=%2Fhistory" replace />;
+  }
 
   const upcomingAppointments = userAppointments.filter(
     (appointment) =>
