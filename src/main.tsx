@@ -13,9 +13,22 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 // Registrar Service Worker apenas em produção
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let hasRefreshed = false;
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || hasRefreshed) {
+        return;
+      }
+
+      hasRefreshed = true;
+      window.location.reload();
+    });
+
     navigator.serviceWorker
       .register('/sw.js')
       .then((registration) => {
+        registration.update().catch(() => undefined);
         console.log('✅ Service Worker registrado:', registration);
       })
       .catch((error) => {
@@ -28,4 +41,3 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     registrations.forEach((reg) => reg.unregister());
   });
 }
-

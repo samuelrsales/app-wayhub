@@ -1,14 +1,14 @@
 // Service Worker para Doe+ PWA
-// Implementação com versionamento automático para cache-busting
+// Estrategia de cache segura para SPA com atualizacao de shell.
 
-let CACHE_NAME = 'doe-plus-v1';
+const CACHE_PREFIX = 'doe-plus-';
+const APP_SHELL_ASSETS = ['/index.html', '/manifest.json'];
 
-// Busca a versão dinamicamente no boot
 const getVersionFromServer = async () => {
   try {
-    const res = await fetch('/_version.json', { 
+    const res = await fetch('/_version.json', {
       cache: 'no-store',
-      method: 'GET'
+      method: 'GET',
     });
     if (res.ok) {
       const data = await res.json();
@@ -20,34 +20,23 @@ const getVersionFromServer = async () => {
   return 'v1';
 };
 
-// Atualiza o nome do cache com a versão
-const initVersion = async () => {
-  const version = await getVersionFromServer();
-  CACHE_NAME = `doe-plus-${version}`;
-  console.log('[SW] Cache version:', CACHE_NAME);
-};
+const cacheNamePromise = getVersionFromServer().then((version) => {
+  const cacheName = `${CACHE_PREFIX}${version}`;
+  console.log('[SW] Cache version:', cacheName);
+  return cacheName;
+});
 
-initVersion();
+const getCacheName = () => cacheNamePromise;
 
-const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-];
-
-// Instalar o Service Worker
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      // Aguarda a versão ser inicializada
-      const version = await getVersionFromServer();
-      const cacheName = `doe-plus-${version}`;
-
+      const cacheName = await getCacheName();
       const cache = await caches.open(cacheName);
       console.log('[SW] Cache aberto:', cacheName);
 
       try {
-        await cache.addAll(ASSETS_TO_CACHE);
+        await cache.addAll(APP_SHELL_ASSETS);
       } catch (error) {
         console.warn('[SW] Alguns assets não puderam ser cacheados:', error);
       }
@@ -56,21 +45,15 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Ativar o Service Worker
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      // Busca a versão atual
-      const version = await getVersionFromServer();
-      const currentCacheName = `doe-plus-${version}`;
-
-      // Lista todos os caches
+      const currentCacheName = await getCacheName();
       const cacheNames = await caches.keys();
 
-      // Deleta caches antigos (que não correspondem à versão atual)
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== currentCacheName && cacheName.startsWith('doe-plus-')) {
+          if (cacheName !== currentCacheName && cacheName.startsWith(CACHE_PREFIX)) {
             console.log('[SW] Deletando cache antigo:', cacheName);
             return caches.delete(cacheName);
           }
@@ -81,22 +64,18 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Estratégia: Network First para HTML/JS, Cache First para assets estáticos
 self.addEventListener('fetch', (event) => {
-  // Ignorar não-GET requests
   if (event.request.method !== 'GET') {
-    return;
-  }
-
-  // Ignorar requisições de chrome-extension ou dados locais não-HTTP
-  if (!event.request.url.startsWith('http://') && !event.request.url.startsWith('https://')) {
     return;
   }
 
   const url = new URL(event.request.url);
 
-  // Para arquivo de versão, sempre busca da rede
-  if (url.pathname === '/_version.json') {
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  if (url.pathname === '/_version.json' || url.pathname === '/sw.js') {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
         .then((response) => response || caches.match(event.request))
@@ -105,55 +84,60 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Para HTML e JS, prefere rede (network-first)
-  if (url.pathname.includes('.html') || url.pathname.includes('.js')) {
+  const isNavigationRequest =
+    event.request.mode === 'navigate' ||
+    event.request.destination === 'document' ||
+    event.request.headers.get('accept')?.includes('text/html');
+
+  if (isNavigationRequest) {
     event.respondWith(
-      fetch(event.request, { cache: 'no-store' })
-        .then((response) => {
+      (async () => {
+        try {
+          const response = await fetch(event.request, { cache: 'no-store' });
           if (!response || response.status !== 200) {
             return response;
           }
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            try {
-              cache.put(event.request, responseToCache);
-            } catch (e) {
-              console.warn('[SW] Erro ao fazer cache:', e);
-            }
-          });
+          const cacheName = await getCacheName();
+          const cache = await caches.open(cacheName);
+          await cache.put('/index.html', response.clone());
           return response;
-        })
-        .catch(() => caches.match(event.request))
+        } catch (error) {
+          const cachedShell = await caches.match('/index.html');
+          if (cachedShell) {
+            return cachedShell;
+          }
+          throw error;
+        }
+      })()
     );
     return;
   }
 
-  // Para outros assets (CSS, imagens, fontes, JSON), prefere cache
   event.respondWith(
-    caches.match(event.request).then((response) => {
+    (async () => {
+      const cachedResponse = await caches.match(event.request);
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+
+      const response = await fetch(event.request, { cache: 'default' }).catch(() => undefined);
       if (response) {
+        if (response.status !== 200) {
+          return response;
+        }
+
+        const cacheName = await getCacheName();
+        const cache = await caches.open(cacheName);
+        try {
+          await cache.put(event.request, response.clone());
+        } catch (error) {
+          console.warn('[SW] Erro ao fazer cache:', error);
+        }
         return response;
       }
 
-      return fetch(event.request, { cache: 'default' })
-        .then((response) => {
-          if (!response || response.status !== 200) {
-            return response;
-          }
-
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            try {
-              cache.put(event.request, responseToCache);
-            } catch (e) {
-              console.warn('[SW] Erro ao fazer cache:', e);
-            }
-          });
-
-          return response;
-        })
-        .catch(() => caches.match(event.request))
-    );
+      return caches.match(event.request);
+    })()
   );
 });
 

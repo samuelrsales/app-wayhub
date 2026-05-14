@@ -16,35 +16,5 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      // Força atualização do Service Worker e limpa cache se houver nova versão
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => {
-            // Verifica por atualizações a cada 30 segundos
-            setInterval(() => {
-              reg.update();
-            }, 30000);
-
-            // Monitora mudanças de versão
-            reg.addEventListener('updatefound', () => {
-              const newWorker = reg.installing;
-              newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'activated') {
-                  // Notifica o usuário se quiser fazer reload
-                  console.log('[App] Nova versão disponível! Recarregue a página.');
-                  // Opcional: força reload automático
-                  if (confirm('Uma nova versão do Doe+ está disponível. Deseja atualizar agora?')) {
-                    window.location.reload();
-                  }
-                }
-              });
-            });
-          }).catch((err) => {
-            console.error('[App] Erro ao registrar Service Worker:', err);
-          });
-        });
-      }
-    </script>
   </body>
 </html>
