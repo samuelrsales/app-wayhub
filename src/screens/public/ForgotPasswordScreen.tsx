@@ -156,7 +156,7 @@ export const ForgotPasswordScreen: React.FC = () => {
             </Button>
 
             <p className="text-xs text-text-muted text-center">
-              Demo: Use qualquer código de 4 dígitos
+              Use o código de 4 dígitos enviado para continuar
             </p>
           </div>
         )}

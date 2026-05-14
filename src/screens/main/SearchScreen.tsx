@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from './MainLayout';
-import { Building2, CalendarDays, Flame, MapPin, X } from 'lucide-react';
+import { Building2, X } from 'lucide-react';
 import { Input } from '../../components/ui/Input';
 import { FilterChips } from '../../components/ui/FilterChips';
 import { HemocenterCard } from '../../components/domain/HemocenterCard';
@@ -15,7 +15,7 @@ const FILTER_CHIPS = [
     id: 'urgent',
     label: (
       <span className="inline-flex items-center gap-1.5">
-        <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+        <span aria-hidden="true">🔥</span>
         Urgente
       </span>
     ),
@@ -24,7 +24,7 @@ const FILTER_CHIPS = [
     id: 'has-slots',
     label: (
       <span className="inline-flex items-center gap-1.5">
-        <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+        <span aria-hidden="true">📅</span>
         Com horários
       </span>
     ),
@@ -33,7 +33,7 @@ const FILTER_CHIPS = [
     id: 'nearby',
     label: (
       <span className="inline-flex items-center gap-1.5">
-        <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+        <span aria-hidden="true">📍</span>
         Próximo (&lt; 10km)
       </span>
     ),
@@ -215,9 +215,8 @@ export const SearchScreen: React.FC = () => {
           />
         )}
 
-        {/* Aviso de distância mockada */}
         <p className="pb-2 text-center text-xs text-text-muted">
-          Distâncias simuladas para este MVP frontend com dados locais.
+          As distâncias exibidas podem variar de acordo com a sua localização.
         </p>
       </div>
     </MainLayout>

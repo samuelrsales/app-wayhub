@@ -1,5 +1,4 @@
 import React from 'react';
-import { Clock3, MapPin, Phone } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import type { Hemocenter } from '../../types/domain';
@@ -37,15 +36,15 @@ export const HemocenterCard: React.FC<HemocenterCardProps> = ({
       </div>
 
       <p className="text-xs text-text-muted mb-2 flex items-start gap-2">
-        <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary" aria-hidden="true" />
+        <span className="mt-0.5 shrink-0 text-sm leading-none" aria-hidden="true">📍</span>
         <span>{hemocenter.address}</span>
       </p>
       <p className="text-xs text-text-muted mb-2 flex items-start gap-2">
-        <Clock3 className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary" aria-hidden="true" />
+        <span className="mt-0.5 shrink-0 text-sm leading-none" aria-hidden="true">🕒</span>
         <span>{hemocenter.openingHours}</span>
       </p>
       <p className="text-xs text-text-muted mb-3 flex items-start gap-2">
-        <Phone className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary" aria-hidden="true" />
+        <span className="mt-0.5 shrink-0 text-sm leading-none" aria-hidden="true">📞</span>
         <span>{hemocenter.phone}</span>
       </p>
 

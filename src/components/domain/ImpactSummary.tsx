@@ -11,7 +11,7 @@ export const ImpactSummary: React.FC<ImpactSummaryProps> = ({
   livesHelped = donationsCount * 4,
 }) => {
   return (
-    <div className="rounded-card bg-surface shadow-card p-5">
+    <div className="rounded-card border border-border bg-surface shadow-card p-5">
       <p className="text-[11px] font-semibold uppercase tracking-widest text-text-muted mb-4">
         Seu impacto até agora
       </p>

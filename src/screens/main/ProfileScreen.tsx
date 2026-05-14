@@ -43,7 +43,7 @@ export const ProfileScreen: React.FC = () => {
     if (!user?.lastDonationDate) {
       return {
         label: 'Disponível agora',
-        helper: 'Nenhuma data anterior registrada no perfil mockado.',
+        helper: 'Nenhuma data anterior registrada no seu perfil.',
       };
     }
 
@@ -117,7 +117,7 @@ export const ProfileScreen: React.FC = () => {
           <div>
             <h2 className="h2 font-bold text-text-default">Meu impacto</h2>
             <p className="text-sm text-text-secondary">
-              Seus dados ficam salvos localmente para simular a jornada completa do MVP.
+              Acompanhe sua jornada de doação e mantenha seus dados atualizados.
             </p>
           </div>
           <ImpactSummary
@@ -167,7 +167,7 @@ export const ProfileScreen: React.FC = () => {
               value={formData.email}
               onChange={(event) => handleChange('email', event.target.value)}
               error={errors.email}
-              helperText="Usado apenas no login mockado deste MVP."
+              helperText="Usado para acessar sua conta e receber atualizações."
             />
             <Input
               label="Cidade"
@@ -213,7 +213,7 @@ export const ProfileScreen: React.FC = () => {
               <div>
                 <p className="font-semibold text-text-default">Configurações</p>
                 <p className="text-sm text-text-secondary">
-                  Notificações simuladas e saída da sessão mockada.
+                  Gerencie suas notificações e o acesso à sua conta.
                 </p>
               </div>
             </div>

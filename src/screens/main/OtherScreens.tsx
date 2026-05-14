@@ -743,7 +743,7 @@ export const NotificationsScreen: React.FC = () => {
           <div>
             <h2 className="mb-1 text-2xl font-bold text-text-default">Minhas notificações</h2>
             <p className="text-sm text-text-secondary">
-              Alertas mockados de estoque, agenda e elegibilidade ficam salvos localmente.
+              Acompanhe alertas de estoque, agenda e elegibilidade em um só lugar.
             </p>
           </div>
 
@@ -775,7 +775,7 @@ export const NotificationsScreen: React.FC = () => {
                 <EmptyState
                   icon={<BellOff className="h-12 w-12" aria-hidden="true" />}
                   title="Nenhuma notificação por aqui"
-                  description="Quando houver novos alertas simulados, eles aparecerão nesta lista."
+                  description="Quando houver novos alertas, eles aparecerão nesta lista."
                 />
               )}
             </>
@@ -783,7 +783,7 @@ export const NotificationsScreen: React.FC = () => {
             <EmptyState
               icon={<BellOff className="h-12 w-12" aria-hidden="true" />}
               title="Notificações pausadas"
-              description="Ative novamente nas configurações para voltar a receber alertas simulados do Doe+."
+              description="Ative novamente nas configurações para voltar a receber alertas do Doe+."
               actionLabel="Ativar notificações"
               onAction={() => updatePreferences({ notificationsEnabled: true })}
             />
@@ -811,13 +811,13 @@ export const SettingsScreen: React.FC = () => {
           <div>
             <h2 className="mb-1 text-2xl font-bold text-text-default">Configurações</h2>
             <p className="text-sm text-text-secondary">
-              Controle alertas simulados e a sessão local deste dispositivo.
+              Controle suas notificações e preferências deste dispositivo.
             </p>
           </div>
 
           <Card variant="default" className="space-y-4">
             <div>
-              <p className="font-semibold text-text-default">Notificações simuladas</p>
+              <p className="font-semibold text-text-default">Notificações</p>
               <p className="mt-1 text-sm text-text-secondary">
                 Quando desativadas, o badge da Home some e a tela de notificações fica pausada.
               </p>

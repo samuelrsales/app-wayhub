@@ -1,5 +1,4 @@
 import React from 'react';
-import { CalendarDays, Clock3, MapPin } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -54,15 +53,15 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
 
       <div className="space-y-2 text-sm text-text-secondary">
         <div className="flex items-start gap-2">
-          <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span className="mt-0.5 shrink-0 text-sm leading-none" aria-hidden="true">📅</span>
           <span>{formatDate(appointment.date)}</span>
         </div>
         <div className="flex items-start gap-2">
-          <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span className="mt-0.5 shrink-0 text-sm leading-none" aria-hidden="true">🕒</span>
           <span>{appointment.time}</span>
         </div>
         <div className="flex items-start gap-2">
-          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span className="mt-0.5 shrink-0 text-sm leading-none" aria-hidden="true">📍</span>
           <span>{hemocenterAddress || hemocenterName}</span>
         </div>
       </div>

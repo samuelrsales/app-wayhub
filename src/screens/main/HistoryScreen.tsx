@@ -99,7 +99,7 @@ export const HistoryScreen: React.FC = () => {
               <div>
                 <h2 className="h2 font-bold text-text-default">Histórico</h2>
                 <p className="text-sm text-text-secondary">
-                  Doações concluídas mockadas e agendamentos cancelados ficam salvos aqui.
+                  Aqui você acompanha suas doações concluídas e agendamentos cancelados.
                 </p>
               </div>
 
@@ -121,7 +121,7 @@ export const HistoryScreen: React.FC = () => {
                 <EmptyState
                   icon={<HeartPulse className="h-10 w-10" aria-hidden="true" />}
                   title="Seu histórico está vazio"
-                  description="As doações concluídas mockadas e cancelamentos aparecem aqui."
+                  description="As doações concluídas e os cancelamentos aparecerão aqui."
                 />
               )}
             </section>

@@ -126,7 +126,7 @@ export const LoginScreen: React.FC = () => {
 
         {/* Help text */}
         <p className="text-xs text-text-muted text-center mt-8">
-          Demo: use joao@example.com / senha123
+          Acesse com joao@example.com e senha123
         </p>
       </div>
     </div>

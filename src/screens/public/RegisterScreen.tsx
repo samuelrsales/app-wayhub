@@ -60,7 +60,6 @@ export const RegisterScreen: React.FC = () => {
 
     setLoading(true);
     setTimeout(() => {
-      // Cria login mockado
       loginMock(formData.email, formData.password);
 
       // Atualiza perfil com dados cadastrados
