@@ -78,20 +78,26 @@ export const isFutureAppointment = (isoDate: string, time: string): boolean => {
 };
 
 /**
- * Obtém data em 60 dias (próxima doação possível)
+ * Obtém data da próxima doação possível
+ * @param lastDonationDate - Data da última doação
+ * @param gender - Gênero do doador (homem = 60 dias, mulher = 90 dias)
  */
-export const getNextDonationDate = (lastDonationDate: string): string => {
+export const getNextDonationDate = (lastDonationDate: string, gender?: string): string => {
   const date = new Date(lastDonationDate);
-  date.setDate(date.getDate() + 60);
+  const intervalDays = gender === 'female' ? 90 : 60; // Mulheres: 90 dias, Homens: 60 dias
+  date.setDate(date.getDate() + intervalDays);
   return date.toISOString().split('T')[0]; // Retorna YYYY-MM-DD
 };
 
 /**
  * Calcula dias restantes para próxima doação
+ * @param lastDonationDate - Data da última doação
+ * @param gender - Gênero do doador (homem = 60 dias, mulher = 90 dias)
  */
-export const getDaysUntilNextDonation = (lastDonationDate: string): number => {
+export const getDaysUntilNextDonation = (lastDonationDate: string, gender?: string): number => {
   const nextDate = new Date(lastDonationDate);
-  nextDate.setDate(nextDate.getDate() + 60);
+  const intervalDays = gender === 'female' ? 90 : 60; // Mulheres: 90 dias, Homens: 60 dias
+  nextDate.setDate(nextDate.getDate() + intervalDays);
 
   const today = new Date();
   const daysRemaining = Math.ceil((nextDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));

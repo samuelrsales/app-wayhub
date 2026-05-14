@@ -102,7 +102,7 @@ export const HomeScreen: React.FC = () => {
         {/* Welcome */}
         <div>
           <h1 className="h1 font-bold text-text-default mb-1">
-            Bem-vindo, {user?.name || 'visitante'}!
+            Bem-vindo, {user?.name ? user.name.split(' ')[0] : 'visitante'}!
           </h1>
           <p className="text-text-secondary">
             Sua doação salva vidas!

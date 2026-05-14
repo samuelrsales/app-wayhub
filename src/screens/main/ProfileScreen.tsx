@@ -47,8 +47,8 @@ export const ProfileScreen: React.FC = () => {
       };
     }
 
-    const nextDonationDate = getNextDonationDate(user.lastDonationDate);
-    const daysUntilNextDonation = getDaysUntilNextDonation(user.lastDonationDate);
+    const nextDonationDate = getNextDonationDate(user.lastDonationDate, user.gender);
+    const daysUntilNextDonation = getDaysUntilNextDonation(user.lastDonationDate, user.gender);
 
     if (daysUntilNextDonation === 0) {
       return {
@@ -61,7 +61,7 @@ export const ProfileScreen: React.FC = () => {
       label: formatDate(nextDonationDate),
       helper: `Faltam ${daysUntilNextDonation} dia${daysUntilNextDonation > 1 ? 's' : ''}.`,
     };
-  }, [user?.lastDonationDate]);
+  }, [user?.lastDonationDate, user?.gender]);
 
   if (!user || user.isGuest) {
     return <Navigate to="/login?redirectTo=%2Fprofile" replace />;

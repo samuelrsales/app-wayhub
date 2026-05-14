@@ -1,5 +1,6 @@
 export type BloodType = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
 export type StockStatus = 'critical' | 'low' | 'stable' | 'full';
+export type Gender = 'male' | 'female';
 
 export interface UserProfile {
   id: string;
@@ -7,6 +8,7 @@ export interface UserProfile {
   email: string;
   city: string;
   bloodType?: BloodType;
+  gender?: Gender;
   lastDonationDate?: string;
   donationsCount: number;
   isGuest: boolean;

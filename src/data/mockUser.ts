@@ -6,6 +6,7 @@ export const mockUser: UserProfile = {
   email: 'joao@example.com',
   city: 'Contagem',
   bloodType: 'O-',
+  gender: 'male',
   lastDonationDate: '2025-12-01',
   donationsCount: 3,
   isGuest: false,
