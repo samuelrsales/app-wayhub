@@ -2,6 +2,21 @@
 
 PWA mobile-first de doação de sangue desenvolvido como MVP frontend com `React + Vite + TypeScript + Tailwind CSS`.
 
+## Integrantes do projeto:
+- Gabriella Letícia Oliveira das Chagas
+- Guilherme Ernani
+- Lucas Eduardo Carneiro Cota
+- Ludmilla dos Santos Silva Francisco 
+- Samuel Rodrigues Sales
+
+> **Aviso de licença**
+>
+> Este projeto é disponibilizado publicamente apenas para fins de visualização,
+> avaliação e demonstração técnica. O código-fonte não possui licença open source.
+> Todos os direitos são reservados. Não é permitido copiar, redistribuir,
+> modificar, vender, sublicenciar ou reutilizar este projeto, total ou parcialmente,
+> sem autorização prévia e por escrito do autor.
+
 ## Como rodar
 
 ```bash
